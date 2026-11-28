@@ -78,7 +78,7 @@
   </style>
 </head>
 <body>
-  <div id="version">v0.0.13</div>
+  <div id="version">v0.0.14</div>
   <div id="status">Đang tải ảnh campus…</div>
   <div id="hud">
     <button id="back" type="button">Tay trái: về</button>
@@ -587,23 +587,13 @@
       vrBoard.add(vrKo)
       vrBoard.add(vrVi)
 
-      const closingImage = document.querySelector("#tour-muhan img")
-      const closingTexture = new THREE.Texture(closingImage)
-      closingTexture.colorSpace = THREE.SRGBColorSpace
-      if (closingImage.complete && closingImage.naturalWidth > 0) closingTexture.needsUpdate = true
-      else closingImage.addEventListener("load", () => { closingTexture.needsUpdate = true }, { once: true })
-      vrMuhan = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.6, 0.6),
-        new THREE.MeshBasicMaterial({ map: closingTexture, depthTest: false, depthWrite: false })
-      )
+      vrMuhan = makeTextCard(0.62, 0.62, 512, 512, "", 1)
       vrMuhan.position.set(0, 0.68, 0)
       vrMuhan.renderOrder = 9
-      vrMuhan.frustumCulled = false
-      vrMuhan.visible = false
       vrBoard.add(vrMuhan)
 
       const controls = makeTextCard(0.53, 0.19, 480, 168, "600 28px Roboto, sans-serif", 1)
-      controls.position.set(-0.83, 1.24, 0)
+      controls.position.set(-0.74, 1.02, 0)
       paintCard(controls, "Cò phải · Chọn / Bắt đầu\nCò trái · Qua cảnh\nY (tay trái) · Về tổng quan", "#ffffff", false, 0.34)
       vrBoard.add(controls)
       for (let i = 0; i < 3; i += 1) {
@@ -829,8 +819,17 @@
       const choosingRole = audience.classList.contains("open")
       const touring = box.root.classList.contains("open")
       const closing = document.querySelector("#tour-muhan")
-      const closingImage = vrMuhan.material.map.image
-      vrMuhan.visible = touring && !choosingRole && closing.classList.contains("open") && closingImage.naturalWidth > 0
+      const closingImage = closing.querySelector("img")
+      const showMuhan = touring && !choosingRole && closing.classList.contains("open") &&
+        closingImage.complete && closingImage.naturalWidth > 0
+      vrMuhan.visible = showMuhan
+      if (showMuhan && vrMuhan.userData.imageSource !== closingImage.src) {
+        const canvas = vrMuhan.userData.canvas
+        canvas.getContext("2d").drawImage(closingImage, 0, 0, canvas.width, canvas.height)
+        vrMuhan.userData.texture.needsUpdate = true
+        vrMuhan.userData.imageSource = closingImage.src
+      }
+      const quiz = touring && !choosingRole && box.root.classList.contains("quiz-active")
       const sceneCount = touring && !choosingRole ? box.progress.dataset.sceneCount : ""
       const text = choosingRole ? "Bạn là ai?" : touring ? box.text.textContent : ""
       const subtitle = [sceneCount, text].filter(Boolean).join(" · ")
@@ -850,9 +849,10 @@
       for (let i = 0; i < vrChoices.length; i += 1) {
         vrChoices[i].userData.button = buttons[i] || null
       }
-      const key = JSON.stringify([spoken, subtitle, showSpeaker && image.src, buttons.map((button) => button.textContent)])
+      const key = JSON.stringify([quiz, spoken, subtitle, showSpeaker && image.src, buttons.map((button) => button.textContent)])
       if (vrBoard.userData.key === key) return
       vrBoard.userData.key = key
+      vrVi.position.y = quiz ? 0.81 : 0.14
       const subtitleHeight = paintCard(vrVi, subtitle, "#d6ecff", true, 0.42)
       vrKo.position.y = vrVi.position.y + (subtitleHeight ? subtitleHeight + 0.012 : 0)
       paintCard(vrKo, spoken, "#ffffff", true, 0.42)
@@ -872,7 +872,7 @@
         vrSpeaker.userData.texture.needsUpdate = true
       }
       for (let i = 0; i < vrChoices.length; i += 1) {
-        vrChoices[i].position.x = (i - (buttons.length - 1) / 2) * 0.54
+        vrChoices[i].position.set((i - (buttons.length - 1) / 2) * 0.54, quiz ? 0.49 : -0.2, 0)
         paintCard(vrChoices[i], buttons[i]?.textContent || "", "#ffffff")
       }
     }
@@ -1694,7 +1694,7 @@
       hidePrize()
       setSpeaker()
       const box = tourBox()
-      box.root.classList.remove("open")
+      box.root.classList.remove("open", "quiz-active")
       box.ko.textContent = ""
       box.text.textContent = ""
       delete box.progress.dataset.sceneCount
@@ -1814,6 +1814,7 @@
 
     async function askRounds(token) {
       const box = tourBox()
+      box.root.classList.add("quiz-active")
       delete box.progress.dataset.sceneCount
       box.progress.textContent = ROUTES[routeIndex].name
       const items = pickQuiz()
@@ -1862,6 +1863,7 @@
       box.choices.replaceChildren()
       box.next.hidden = true
       box.home.hidden = false
+      box.root.classList.remove("quiz-active")
       if (ROUTES[routeIndex].questions) {
         const won = correct >= 3
         const lang = voiceParts().lang
@@ -1923,6 +1925,7 @@
       document.querySelector("#lab").classList.remove("open")
       document.querySelector("#audience").classList.remove("open")
       const box = tourBox()
+      box.root.classList.remove("quiz-active")
       box.root.classList.add("open")
       box.home.hidden = false
       box.again.hidden = false
@@ -1994,6 +1997,7 @@
       }
       document.querySelector("#lab").classList.remove("open")
       const box = tourBox()
+      box.root.classList.remove("quiz-active")
       box.root.classList.add("open")
       box.home.hidden = false
       box.again.hidden = false
