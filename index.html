@@ -86,7 +86,7 @@
   </style>
 </head>
 <body>
-  <div id="version">v0.0.17</div>
+  <div id="version">v0.0.18</div>
   <div id="status">Đang tải ảnh campus…</div>
   <div id="hud">
     <button id="back" type="button">Tay trái: về</button>
@@ -648,12 +648,12 @@
       paintCard(vrRouteButton, "Lộ trình", "#ffffff", false, 0.65)
       vrBoard.add(vrRouteButton)
 
-      ROUTES.forEach((route, index) => {
+      for (let index = 0; index < Math.max(ROUTES.length, VOICE_CHOICES.length); index += 1) {
         const card = makeTextCard(0.76, 0.14, 640, 100, "600 32px Roboto, sans-serif", 1)
         card.position.set(0, 0.99 - index * 0.16, 0)
         vrBoard.add(card)
         vrRouteCards.push(card)
-      })
+      }
       camera.add(vrBoard)
     }
 
@@ -873,14 +873,22 @@
       const routePanel = document.querySelector("#route")
       vrRouteButton.visible = !touring && !choosingRole
       const choosingRoute = vrRouteButton.visible && routePanel.classList.contains("open")
-      const routeButtons = choosingRoute ? routePanel.querySelectorAll("#route-list .card") : []
+      const selectedRoute = ROUTES[routeIndex]
+      const choosingVoice = choosingRoute && selectedRoute.voiceOpen
+      const selector = choosingVoice ? "#route-list .voices button" : "#route-list .card"
+      const routeButtons = choosingRoute ? routePanel.querySelectorAll(selector) : []
       vrRouteCards.forEach((card, index) => {
-        card.visible = choosingRoute
-        card.userData.button = routeButtons[index] || null
-        if (!choosingRoute) return
-        const label = (routeIndex === index ? "✓  " : "") + ROUTES[index].name
+        const button = routeButtons[index]
+        card.visible = !!button
+        card.userData.button = button || null
+        if (!button) return
+        card.position.set(choosingVoice ? (index % 2 ? 0.4 : -0.4) : 0,
+          0.99 - (choosingVoice ? Math.floor(index / 2) : index) * 0.16, 0)
+        const selected = choosingVoice ? selectedRoute.voice === VOICE_CHOICES[index][0] : routeIndex === index
+        const name = choosingVoice ? VOICE_CHOICES[index][1] : ROUTES[index].name
+        const label = (selected ? "✓  " : "") + name
         if (card.userData.label === label) return
-        paintCard(card, label, "#ffffff", false, routeIndex === index ? 0.88 : 0.68)
+        paintCard(card, label, "#ffffff", false, selected ? 0.88 : 0.68)
         card.userData.label = label
       })
       const closing = document.querySelector("#tour-muhan")
@@ -897,7 +905,7 @@
       const quiz = touring && !choosingRole && box.root.classList.contains("quiz-active")
       vrQuizHome.visible = quiz && !box.home.hidden
       const sceneCount = touring && !choosingRole ? box.progress.dataset.sceneCount : ""
-      const text = choosingRole ? "Bạn là ai?" : touring ? box.text.textContent : ""
+      const text = choosingRole ? "Bạn là ai?" : choosingVoice ? "Chọn giọng đọc · " + selectedRoute.name : touring ? box.text.textContent : ""
       const subtitle = [sceneCount, text].filter(Boolean).join(" · ")
       const spoken = touring && !choosingRole ? box.ko.textContent : ""
       const image = document.querySelector("#tour-speaker img")
@@ -1708,6 +1716,7 @@
         voice: "vi-f"
       }
     ]
+    const VOICE_CHOICES = [["ko-f", "Hàn · Nữ"], ["ko-m", "Hàn · Nam"], ["vi-f", "Việt · Nữ"], ["vi-m", "Việt · Nam"], ["en-f", "Anh · Nữ"], ["en-m", "Anh · Nam"]]
     let routeIndex = 0
     let voiceOn = false
     const PRIZE_LINE = {
@@ -2314,13 +2323,12 @@
         button.addEventListener("click", () => {
           routeIndex = index
           ROUTES.forEach((item) => { item.voiceOpen = false })
+          if (renderer.xr.isPresenting) route.voiceOpen = true
           fillRoute()
-          if (renderer.xr.isPresenting) document.querySelector("#route").classList.remove("open")
         })
         block.appendChild(button)
         if (index === routeIndex) {
-          const choices = [["ko-f", "Hàn · Nữ"], ["ko-m", "Hàn · Nam"], ["vi-f", "Việt · Nữ"], ["vi-m", "Việt · Nam"], ["en-f", "Anh · Nữ"], ["en-m", "Anh · Nam"]]
-          const current = choices.find(([id]) => id === route.voice) || choices[0]
+          const current = VOICE_CHOICES.find(([id]) => id === route.voice) || VOICE_CHOICES[2]
           const toggle = document.createElement("button")
           toggle.type = "button"
           toggle.className = "voice-current"
@@ -2335,7 +2343,7 @@
           const voices = document.createElement("div")
           voices.className = "voices"
           voices.classList.toggle("open", !!route.voiceOpen)
-          for (const [id, label] of choices) {
+          for (const [id, label] of VOICE_CHOICES) {
             const pick = document.createElement("button")
             pick.type = "button"
             pick.textContent = label
@@ -2346,6 +2354,7 @@
               route.voiceOpen = false
               setSpeaker()
               fillRoute()
+              if (renderer.xr.isPresenting) document.querySelector("#route").classList.remove("open")
             })
             voices.appendChild(pick)
           }
@@ -2368,7 +2377,11 @@
     document.querySelector("#back").addEventListener("click", returnOverview)
     document.querySelector("#open-lab").addEventListener("click", startLab)
     document.querySelector("#open-route").addEventListener("click", () => {
-      document.querySelector("#route").classList.toggle("open")
+      const open = document.querySelector("#route").classList.toggle("open")
+      if (open && renderer.xr.isPresenting) {
+        ROUTES[routeIndex].voiceOpen = false
+        fillRoute()
+      }
     })
     function beginTour() {
       pendingStart = "tour"
