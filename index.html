@@ -78,7 +78,7 @@
   </style>
 </head>
 <body>
-  <div id="version">v0.0.14</div>
+  <div id="version">v0.0.15</div>
   <div id="status">Đang tải ảnh campus…</div>
   <div id="hud">
     <button id="back" type="button">Tay trái: về</button>
@@ -326,6 +326,8 @@
     let vrSpeaker = null
     let vrMuhan = null
     const vrChoices = []
+    let vrRouteButton = null
+    const vrRouteCards = []
     const pressed = { leftTrigger: false, leftY: false, rightTrigger: false }
     let drag = null
 
@@ -602,6 +604,18 @@
         vrBoard.add(mesh)
         vrChoices.push(mesh)
       }
+      vrRouteButton = makeTextCard(0.32, 0.13, 320, 100, "600 30px Roboto, sans-serif", 1)
+      vrRouteButton.position.set(-0.73, -0.15, 0)
+      vrRouteButton.userData.button = document.querySelector("#open-route")
+      paintCard(vrRouteButton, "Lộ trình", "#ffffff", false, 0.65)
+      vrBoard.add(vrRouteButton)
+
+      ROUTES.forEach((route, index) => {
+        const card = makeTextCard(0.76, 0.14, 640, 100, "600 32px Roboto, sans-serif", 1)
+        card.position.set(0, 0.99 - index * 0.16, 0)
+        vrBoard.add(card)
+        vrRouteCards.push(card)
+      })
       camera.add(vrBoard)
     }
 
@@ -818,6 +832,19 @@
       const box = tourBox()
       const choosingRole = audience.classList.contains("open")
       const touring = box.root.classList.contains("open")
+      const routePanel = document.querySelector("#route")
+      vrRouteButton.visible = !touring && !choosingRole
+      const choosingRoute = vrRouteButton.visible && routePanel.classList.contains("open")
+      const routeButtons = choosingRoute ? routePanel.querySelectorAll("#route-list .card") : []
+      vrRouteCards.forEach((card, index) => {
+        card.visible = choosingRoute
+        card.userData.button = routeButtons[index] || null
+        if (!choosingRoute) return
+        const label = (routeIndex === index ? "✓  " : "") + ROUTES[index].name
+        if (card.userData.label === label) return
+        paintCard(card, label, "#ffffff", false, routeIndex === index ? 0.88 : 0.68)
+        card.userData.label = label
+      })
       const closing = document.querySelector("#tour-muhan")
       const closingImage = closing.querySelector("img")
       const showMuhan = touring && !choosingRole && closing.classList.contains("open") &&
@@ -840,7 +867,7 @@
         ? [...audience.querySelectorAll(".roles button")]
         : touring
           ? [...box.choices.querySelectorAll("button")]
-          : [document.querySelector("#start-tour")]
+          : choosingRoute ? [] : [document.querySelector("#start-tour")]
       if (touring && !choosingRole && !buttons.length) {
         if (!box.next.hidden) buttons.push(box.next)
         if (!box.home.hidden) buttons.push(box.home)
@@ -1151,7 +1178,8 @@
 
     function hitChoice(raycaster) {
       if (!vrBoard || !vrBoard.visible) return null
-      const hits = raycaster.intersectObjects(vrChoices.filter((mesh) => mesh.visible), false)
+      const targets = [...vrChoices, vrRouteButton, ...vrRouteCards]
+      const hits = raycaster.intersectObjects(targets.filter((mesh) => mesh.visible), false)
       if (!hits.length) return null
       return hits[0].object.userData.button
     }
@@ -1169,7 +1197,8 @@
           else {
             const id = hitPin(ray)
             if (id && !document.body.classList.contains("touring") &&
-                !document.querySelector("#audience").classList.contains("open")) selectPlace(id)
+                !document.querySelector("#audience").classList.contains("open") &&
+                !document.querySelector("#route").classList.contains("open")) selectPlace(id)
           }
         }
       }
@@ -2032,6 +2061,7 @@
           routeIndex = index
           ROUTES.forEach((item) => { item.voiceOpen = false })
           fillRoute()
+          if (renderer.xr.isPresenting) document.querySelector("#route").classList.remove("open")
         })
         block.appendChild(button)
         if (index === routeIndex) {
