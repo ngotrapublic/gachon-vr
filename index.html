@@ -12,8 +12,6 @@
     body > button { left: auto !important; right: 16px !important; bottom: 16px !important; transform: none !important; }
     body.touring > button { bottom: auto !important; top: 16px !important; }
     #hud { position: fixed; left: 16px; bottom: 16px; z-index: 2; display: flex; gap: 8px; align-items: center; max-width: calc(100% - 180px); flex-wrap: wrap; }
-    #line { display: none; }
-    #line:not(:empty) { display: block; flex: 1 1 220px; background: rgba(12,16,22,.82); border-radius: 14px; padding: 10px 12px; }
     #hud button { background: rgba(12,16,22,.82); border: 1px solid rgba(255,255,255,.16); }
     #version { position: fixed; top: 16px; left: 16px; z-index: 6; font-size: 12px; letter-spacing: .04em; color: #f4f7fb; background: rgba(12,16,22,.72); border-radius: 999px; padding: 4px 8px; pointer-events: none; }
     #status { position: fixed; top: 48px; left: 16px; z-index: 2; max-width: min(420px, calc(100% - 32px)); color: #f4f7fb; background: rgba(12,16,22,.72); border-radius: 14px; padding: 8px 12px; font-size: 14px; line-height: 1.4; }
@@ -33,12 +31,10 @@
     #ko, #sub, #tour-ko, #tour-text { background: transparent; padding: 0; }
     #ko, #tour-ko { margin-top: 14px; font-size: 18px; line-height: 1.45; }
     #sub, #tour-text { margin-top: 6px; color: #d6ecff; font-size: 15px; line-height: 1.45; }
-    #mic, #tour-next, #tour-home { width: 100%; margin-top: 12px; min-height: 48px; font-size: 17px; }
-    #mic, #start-tour { background: #0e6b4f; }
+    #tour-next, #tour-home { width: 100%; margin-top: 12px; min-height: 48px; font-size: 17px; }
+    #start-tour { background: #0e6b4f; }
     #tour-next { background: #0e6b4f; }
     #tour-home, #open-route { background: #5a3e16; }
-    #heard { color: #f4f7fb; margin-top: 8px; font-size: 14px; }
-    #heard:empty { display: none; }
     #choices, #tour-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
     #choices button, #tour-choices button { text-align: left; min-height: 48px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
     #tour-choices button:disabled, #choices button:disabled { opacity: .55; }
@@ -90,11 +86,9 @@
   </style>
 </head>
 <body>
-  <div id="version">v0.0.5</div>
+  <div id="version">v0.0.6</div>
   <div id="status">Đang tải ảnh campus…</div>
   <div id="hud">
-    <div id="line"></div>
-    <button id="speak" type="button">Tay trái: nói</button>
     <button id="back" type="button">Tay trái: về</button>
     <button id="open-lab" type="button">Lab</button>
     <button id="open-route" type="button">Lộ trình</button>
@@ -139,15 +133,12 @@
     <div id="speaker"><img src="img/hanbok.jpg" alt="Người mặc hanbok"></div>
     <div id="ko"></div>
     <div id="sub"></div>
-    <button id="mic" type="button">Nói tiếng Việt</button>
-    <div id="heard"></div>
     <div id="choices"></div>
   </div>
   <script type="module">
     import * as THREE from "https://unpkg.com/three@0.170.0/build/three.module.js"
     import { VRButton } from "https://unpkg.com/three@0.170.0/examples/jsm/webxr/VRButton.js"
 
-    const LINE = document.querySelector("#line")
     const STATUS = document.querySelector("#status")
 
     const PLACES = {
@@ -347,7 +338,6 @@
     let pendingStart = "tour"
     let lookMeter = { active: false, seconds: 0, lastYaw: 0, lastPitch: 0 }
     let spotBusy = false
-    let placeId = "overview"
     let aiPlane = null
     let caption = null
     let captionTimer = 0
@@ -846,17 +836,9 @@
     const benches = {
       id: "benches",
       label: "bàn làm việc",
-      ko: "안녕하세요. 뭐가 궁금해요? 여기서 뭘 하는지, 어려운지, 나중에 무슨 일을 하는지 물어보세요.",
-      vi: "Xin chào. Bạn muốn hỏi gì? Cứ hỏi chỗ này làm gì, có khó không, hay sau này làm việc gì.",
-      audio: "audio/hello.wav",
-      linkKo: "그 말은 앞의 작업대랑 더 맞아요.",
-      linkVi: "Câu đó hợp với những bàn phía trước hơn.",
-      linkAudio: "audio/link-benches.wav",
-      answerKo: "여기서는 이 작업대에서 직접 물건을 만들고 있어요.",
-      answerVi: "Ở đây các bạn đang tự làm đồ trên những bàn này.",
-      answerAudio: "audio/answer-benches.wav",
-      yaw: 0,
-      terms: [["tu lam", 3], ["lam do", 3]]
+      ko: "안녕하세요. 아래에서 궁금한 질문을 선택하세요.",
+      vi: "Xin chào. Hãy chọn một câu hỏi bên dưới.",
+      yaw: 0
     }
     const lamp = {
       id: "lamp",
@@ -865,15 +847,8 @@
       ko: "여기서는 직접 물건을 만들어요. 벽의 테이블 램프는 단계대로 만들어야 해요.",
       vi: "Ở đây các bạn tự làm đồ. Cái đèn bàn trên tường phải làm theo từng bước.",
       audio: "audio/work.wav",
-      linkKo: "그 말은 벽의 테이블 램프랑 더 맞아요.",
-      linkVi: "Câu đó hợp với cái đèn bàn trên tường hơn.",
-      linkAudio: "audio/link-lamp.wav",
-      answerKo: "벽의 테이블 램프를 단계대로 만들고 있어요.",
-      answerVi: "Các bạn đang làm cái đèn bàn trên tường, theo từng bước.",
-      answerAudio: "audio/answer-lamp.wav",
       yaw: -1.28,
-      pitch: 0.25,
-      terms: [["den", 4], ["tung buoc", 3]]
+      pitch: 0.25
     }
     const tools = {
       id: "tools",
@@ -882,14 +857,7 @@
       ko: "처음에는 어려워요. 선생님이 옆에서 알려 줘요. 앞에는 금속 작업대와 공구판이 있어요.",
       vi: "Lúc đầu thì khó, thầy cô đứng cạnh chỉ. Trước mặt là bàn kim loại và bảng dụng cụ.",
       audio: "audio/hard.wav",
-      linkKo: "그 말은 공구판이랑 더 맞아요.",
-      linkVi: "Câu đó hợp với bảng dụng cụ hơn.",
-      linkAudio: "audio/link-tools.wav",
-      answerKo: "금속 작업대에서 공구를 쓰는 연습을 하고 있어요.",
-      answerVi: "Các bạn đang tập dùng dụng cụ trên bàn kim loại.",
-      answerAudio: "audio/answer-tools.wav",
-      yaw: 0.9,
-      terms: [["dung cu", 4], ["kim loai", 4], ["kho", 3]]
+      yaw: 0.9
     }
     const green = {
       id: "green",
@@ -898,28 +866,19 @@
       ko: "조립하고 만드는 일을 할 수 있어요. 이 초록 작업대가 조립하는 자리예요.",
       vi: "Có thể làm việc ráp và làm đồ. Bàn xanh này là chỗ ráp.",
       audio: "audio/job.wav",
-      linkKo: "그 말은 초록 작업대랑 더 맞아요.",
-      linkVi: "Câu đó hợp với bàn xanh hơn.",
-      linkAudio: "audio/link-green.wav",
-      answerKo: "초록 작업대에서 부품을 조립하고 있어요.",
-      answerVi: "Các bạn đang ráp đồ trên bàn xanh.",
-      answerAudio: "audio/answer-green.wav",
       yaw: Math.PI - 0.45,
       pitch: -0.28,
       side: 18,
       drop: 8,
       distance: 90,
-      pointLeft: true,
-      terms: [["sau nay", 4], ["cong viec", 4], ["lam viec", 4], ["rap", 3], ["ban xanh", 4]]
+      pointLeft: true
     }
     const LAB = {
       hello: benches,
-      replies: [lamp, tools, green],
-      scenes: [benches, lamp, tools, green]
+      replies: [lamp, tools, green]
     }
     const clips = new Map()
     let playing = null
-    let currentLabId = "benches"
     let speakToken = 0
     let mascot = null
     let mascotRun = null
@@ -968,83 +927,6 @@
       }
     }
 
-    function fold(text) {
-      return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d")
-    }
-
-    function hasWord(text, word) {
-      return (" " + text + " ").includes(" " + word + " ")
-    }
-
-    function scoreScene(heard, scene) {
-      let score = 0
-      for (const [term, weight] of scene.terms) {
-        const hit = term.includes(" ") ? heard.includes(term) : hasWord(heard, term)
-        if (hit) score += weight
-      }
-      return score
-    }
-
-    function bestOtherScene(text) {
-      const heard = fold(text)
-      let best = null
-      for (const scene of LAB.scenes) {
-        if (scene.id === currentLabId) continue
-        const score = scoreScene(heard, scene)
-        if (score > 0 && (!best || score > best.score)) best = { scene, score }
-      }
-      return best
-    }
-
-    function nextScene(id) {
-      const index = LAB.scenes.findIndex((scene) => scene.id === id)
-      return LAB.scenes[(index + 1) % LAB.scenes.length]
-    }
-
-    function handleUtterance(text) {
-      const heardBox = document.querySelector("#heard")
-      const other = bestOtherScene(text)
-      if (other) {
-        const scene = other.scene
-        currentLabId = scene.id
-        heardBox.textContent = "Bạn nói: " + text + " → " + scene.label
-        speakKorean(scene.linkKo + " " + scene.ko, scene.linkVi + " " + scene.vi, [scene.linkAudio, scene.audio], scene.yaw, scene.pitch, scene)
-        return
-      }
-      const current = LAB.scenes.find((scene) => scene.id === currentLabId)
-      const next = nextScene(currentLabId)
-      heardBox.textContent = "Bạn nói: " + text
-      speakKorean(current.answerKo, current.answerVi, current.answerAudio, current.yaw, current.pitch, current, () => {
-        currentLabId = next.id
-        speakKorean(next.ko, next.vi, next.audio, next.yaw, next.pitch, next)
-      })
-    }
-
-    function listenVietnamese() {
-      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition
-      const heard = document.querySelector("#heard")
-      const button = document.querySelector("#mic")
-      if (!Rec) {
-        heard.textContent = "Trình duyệt này không có nhận giọng."
-        return
-      }
-      const rec = new Rec()
-      rec.lang = "vi-VN"
-      rec.interimResults = false
-      rec.maxAlternatives = 1
-      button.textContent = "Đang nghe…"
-      rec.onresult = (event) => {
-        handleUtterance(event.results[0][0].transcript)
-      }
-      rec.onerror = (event) => {
-        heard.textContent = "Micro: " + event.error
-      }
-      rec.onend = () => {
-        button.textContent = "Nói tiếng Việt"
-      }
-      rec.start()
-    }
-
     function primeClip(url) {
       if (!clips.has(url)) {
         clips.set(url, fetch(url).then((response) => response.blob()).then((blob) => new Audio(URL.createObjectURL(blob))))
@@ -1053,11 +935,7 @@
     }
 
     function primeLabAudio() {
-      for (const scene of LAB.scenes) {
-        primeClip(scene.audio)
-        primeClip(scene.linkAudio)
-        primeClip(scene.answerAudio)
-      }
+      for (const reply of LAB.replies) primeClip(reply.audio)
     }
 
     function primeTourAudio() {
@@ -1120,7 +998,6 @@
     function speakKorean(korean, vietnamese, file, yaw, pitch, spot, done) {
       document.querySelector("#ko").textContent = korean
       document.querySelector("#sub").textContent = vietnamese
-      LINE.textContent = ""
       if (caption) caption.visible = false
       const lookYaw = yaw || 0
       const lookPitch = pitch || 0
@@ -1143,13 +1020,11 @@
         button.type = "button"
         button.textContent = reply.ask
         button.addEventListener("click", () => {
-          currentLabId = reply.id
           speakKorean(reply.ko, reply.vi, reply.audio, reply.yaw, reply.pitch, reply)
         })
         choices.appendChild(button)
       }
-      currentLabId = "benches"
-      speakKorean(LAB.hello.ko, LAB.hello.vi, LAB.hello.audio, LAB.hello.yaw, LAB.hello.pitch)
+      speakKorean(LAB.hello.ko, LAB.hello.vi, [], LAB.hello.yaw, LAB.hello.pitch)
     }
 
 
@@ -1171,7 +1046,6 @@
       await ensureSky(place.sky)
       if (token !== skyToken) return
       releaseSkies(new Set([place.sky, "01"]))
-      placeId = id
       showSky(place.sky)
       pinGroup.visible = id === "overview" || id === "ai"
       if (aiPlane) aiPlane.visible = id === "ai"
@@ -1187,14 +1061,6 @@
     function selectPlace(id) {
       stopGuided()
       goTo(id)
-    }
-
-    function sayCurrent() {
-      const place = PLACES[placeId]
-      if (!place.audio) return
-      LINE.textContent = place.line
-      if (caption) caption.visible = false
-      speakFiles([place.audio])
     }
 
     function returnOverview() {
@@ -1393,7 +1259,6 @@
           const home = document.querySelector("#tour-home")
           if (touring && next && !next.hidden) next.click()
           else if (touring && home && !home.hidden) home.click()
-          else if (!touring) sayCurrent()
         }
         if (rising(secondary, "leftY")) returnOverview()
       }
@@ -1450,7 +1315,6 @@
     }
 
     function onKey(event) {
-      if (event.code === "KeyF") sayCurrent()
       if (event.code === "KeyY") returnOverview()
     }
 
@@ -2372,7 +2236,6 @@
       list.appendChild(quiz)
     }
 
-    document.querySelector("#speak").addEventListener("click", sayCurrent)
     document.querySelector("#back").addEventListener("click", returnOverview)
     document.querySelector("#open-lab").addEventListener("click", startLab)
     document.querySelector("#open-route").addEventListener("click", () => {
@@ -2412,7 +2275,6 @@
       })
     }
     fillRoute()
-    document.querySelector("#mic").addEventListener("click", listenVietnamese)
     primeLabAudio()
     primeTourAudio()
 
@@ -2437,7 +2299,7 @@
     const aiTexture = await loadTexture("./pano/ai.png")
     makeAiPlane(aiTexture)
     await goTo("overview")
-    STATUS.textContent = "Kéo để nhìn. Bấm ghim là tay phải. Nút nói và phím F là tay trái. Phím Y là về."
+    STATUS.textContent = "Kéo để nhìn. Bấm ghim để chọn điểm. Phím Y để về."
     renderer.setAnimationLoop(frame)
   </script>
 </body>
