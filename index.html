@@ -86,7 +86,7 @@
   </style>
 </head>
 <body>
-  <div id="version">v0.0.11</div>
+  <div id="version">v0.0.12</div>
   <div id="status">Đang tải ảnh campus…</div>
   <div id="hud">
     <button id="back" type="button">Tay trái: về</button>
@@ -346,6 +346,7 @@
     let vrKo = null
     let vrVi = null
     let vrSpeaker = null
+    let vrMuhan = null
     const vrChoices = []
     const pressed = { leftTrigger: false, leftY: false, rightTrigger: false }
     let drag = null
@@ -607,6 +608,22 @@
       vrBoard.add(vrSpeaker)
       vrBoard.add(vrKo)
       vrBoard.add(vrVi)
+
+      const closingImage = document.querySelector("#tour-muhan img")
+      const closingTexture = new THREE.Texture(closingImage)
+      closingTexture.colorSpace = THREE.SRGBColorSpace
+      if (closingImage.complete && closingImage.naturalWidth > 0) closingTexture.needsUpdate = true
+      else closingImage.addEventListener("load", () => { closingTexture.needsUpdate = true }, { once: true })
+      vrMuhan = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.6, 0.6),
+        new THREE.MeshBasicMaterial({ map: closingTexture, depthTest: false, depthWrite: false })
+      )
+      vrMuhan.position.set(0, 0.68, 0)
+      vrMuhan.renderOrder = 9
+      vrMuhan.frustumCulled = false
+      vrMuhan.visible = false
+      vrBoard.add(vrMuhan)
+
       const controls = makeTextCard(0.53, 0.19, 480, 168, "600 28px Roboto, sans-serif", 1)
       controls.position.set(-0.83, 1.24, 0)
       paintCard(controls, "Cò phải · Chọn / Bắt đầu\nCò trái · Qua cảnh\nY (tay trái) · Về tổng quan", "#ffffff", false, 0.34)
@@ -833,6 +850,9 @@
       const box = tourBox()
       const choosingRole = audience.classList.contains("open")
       const touring = box.root.classList.contains("open")
+      const closing = document.querySelector("#tour-muhan")
+      const closingImage = vrMuhan.material.map.image
+      vrMuhan.visible = touring && !choosingRole && closing.classList.contains("open") && closingImage.naturalWidth > 0
       const sceneCount = touring && !choosingRole ? box.progress.dataset.sceneCount : ""
       const text = choosingRole ? "Bạn là ai?" : touring ? box.text.textContent : ""
       const subtitle = [sceneCount, text].filter(Boolean).join(" · ")
