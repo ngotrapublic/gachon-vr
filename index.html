@@ -86,7 +86,7 @@
   </style>
 </head>
 <body>
-  <div id="version">v0.0.8</div>
+  <div id="version">v0.0.9</div>
   <div id="status">Đang tải ảnh campus…</div>
   <div id="hud">
     <button id="back" type="button">Tay trái: về</button>
@@ -833,7 +833,9 @@
       const box = tourBox()
       const choosingRole = audience.classList.contains("open")
       const touring = box.root.classList.contains("open")
-      const subtitle = choosingRole ? "Bạn là ai?" : touring ? box.text.textContent : ""
+      const sceneCount = touring && !choosingRole ? box.progress.dataset.sceneCount : ""
+      const text = choosingRole ? "Bạn là ai?" : touring ? box.text.textContent : ""
+      const subtitle = [sceneCount, text].filter(Boolean).join(" · ")
       const spoken = touring && !choosingRole ? box.ko.textContent : ""
       const image = document.querySelector("#tour-speaker img")
       const showSpeaker = touring && !choosingRole && image.complete && image.naturalWidth > 0
@@ -1904,6 +1906,7 @@
       box.root.classList.remove("open")
       box.ko.textContent = ""
       box.text.textContent = ""
+      delete box.progress.dataset.sceneCount
       box.progress.textContent = ""
       box.choices.replaceChildren()
       box.next.hidden = true
@@ -2020,6 +2023,7 @@
 
     async function askRounds(token) {
       const box = tourBox()
+      delete box.progress.dataset.sceneCount
       box.progress.textContent = ROUTES[routeIndex].name
       const items = pickQuiz()
       let correct = 0
@@ -2124,6 +2128,7 @@
       box.home.hidden = false
       box.again.hidden = false
       box.score.textContent = ""
+      delete box.progress.dataset.sceneCount
       box.progress.textContent = ROUTES[routeIndex].name
       box.ko.textContent = ""
       box.text.textContent = ""
@@ -2152,10 +2157,12 @@
         await goTo(id)
         clearSpots()
         box.root.classList.add("open")
-        const point = EIGHT_POINT[id] || (index + 1)
-        box.progress.textContent = ROUTES[routeIndex].questions
-          ? place.title + " · điểm " + point + "/8"
-          : place.title + " · cảnh " + (index + 1) + "/" + stops.length
+        const eightPointRoute = ROUTES[routeIndex].questions
+        const sceneCount = eightPointRoute
+          ? (EIGHT_POINT[id] || index + 1) + "/8"
+          : (index + 1) + "/" + stops.length
+        box.progress.dataset.sceneCount = sceneCount
+        box.progress.textContent = place.title + (eightPointRoute ? " · điểm " : " · cảnh ") + sceneCount
         showSpoken(box, placeSpoken(place), place.line)
         box.choices.replaceChildren()
         box.next.hidden = false
@@ -2198,6 +2205,7 @@
       box.home.hidden = false
       box.again.hidden = false
       box.score.textContent = ""
+      delete box.progress.dataset.sceneCount
       box.progress.textContent = ROUTES[routeIndex].name
       box.choices.replaceChildren()
       setTouring(true)
