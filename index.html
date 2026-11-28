@@ -86,7 +86,7 @@
   </style>
 </head>
 <body>
-  <div id="version">v0.0.9</div>
+  <div id="version">v0.0.10</div>
   <div id="status">Đang tải ảnh campus…</div>
   <div id="hud">
     <button id="back" type="button">Tay trái: về</button>
@@ -569,7 +569,7 @@
       ctx.fill()
     }
 
-    function paintCard(mesh, text, color, fitHeight = false) {
+    function paintCard(mesh, text, color, fitHeight = false, backgroundOpacity = 0.9) {
       const canvas = mesh.userData.canvas
       const ctx = canvas.getContext("2d")
       ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -584,7 +584,7 @@
       const gap = 44
       const height = fitHeight ? lines.length * gap + 16 : canvas.height - 16
       const top = canvas.height - 8 - height
-      ctx.fillStyle = fitHeight ? "rgba(16,18,24,0.76)" : "rgba(16,18,24,0.9)"
+      ctx.fillStyle = "rgba(16,18,24," + backgroundOpacity + ")"
       fillRoundRect(ctx, 8, top, canvas.width - 16, height, 22)
       ctx.fillStyle = color
       const start = top + height / 2 - ((lines.length - 1) * gap) / 2
@@ -608,8 +608,8 @@
       vrBoard.add(vrKo)
       vrBoard.add(vrVi)
       const controls = makeTextCard(0.53, 0.19, 480, 168, "600 28px Roboto, sans-serif", 1)
-      controls.position.set(-0.57, 1.02, 0)
-      paintCard(controls, "Cò phải · Chọn / Bắt đầu\nCò trái · Qua cảnh\nY (tay trái) · Về tổng quan", "#ffffff")
+      controls.position.set(-0.83, 1.24, 0)
+      paintCard(controls, "Cò phải · Chọn / Bắt đầu\nCò trái · Qua cảnh\nY (tay trái) · Về tổng quan", "#ffffff", false, 0.34)
       vrBoard.add(controls)
       for (let i = 0; i < 3; i += 1) {
         const mesh = makeTextCard(0.5, 0.2, 512, 160, "26px Roboto, sans-serif", 3)
@@ -855,9 +855,9 @@
       const key = JSON.stringify([spoken, subtitle, showSpeaker && image.src, buttons.map((button) => button.textContent)])
       if (vrBoard.userData.key === key) return
       vrBoard.userData.key = key
-      const subtitleHeight = paintCard(vrVi, subtitle, "#d6ecff", true)
+      const subtitleHeight = paintCard(vrVi, subtitle, "#d6ecff", true, 0.42)
       vrKo.position.y = vrVi.position.y + (subtitleHeight ? subtitleHeight + 0.012 : 0)
-      paintCard(vrKo, spoken, "#ffffff", true)
+      paintCard(vrKo, spoken, "#ffffff", true, 0.42)
       vrSpeaker.visible = showSpeaker
       if (showSpeaker) {
         const canvas = vrSpeaker.userData.canvas
