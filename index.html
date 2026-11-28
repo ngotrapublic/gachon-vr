@@ -78,7 +78,7 @@
   </style>
 </head>
 <body>
-  <div id="version">v0.0.15</div>
+  <div id="version">v0.0.16</div>
   <div id="status">Đang tải ảnh campus…</div>
   <div id="hud">
     <button id="back" type="button">Tay trái: về</button>
@@ -301,7 +301,8 @@
     renderer.xr.enabled = true
     renderer.outputColorSpace = THREE.SRGBColorSpace
     document.body.appendChild(renderer.domElement)
-    document.body.appendChild(VRButton.createButton(renderer))
+    const vrToggle = VRButton.createButton(renderer)
+    document.body.appendChild(vrToggle)
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.05, 1000)
@@ -326,6 +327,7 @@
     let vrSpeaker = null
     let vrMuhan = null
     const vrChoices = []
+    let vrExitButton = null
     let vrRouteButton = null
     const vrRouteCards = []
     const pressed = { leftTrigger: false, leftY: false, rightTrigger: false }
@@ -604,6 +606,12 @@
         vrBoard.add(mesh)
         vrChoices.push(mesh)
       }
+      vrExitButton = makeTextCard(0.32, 0.13, 320, 100, "600 30px Roboto, sans-serif", 1)
+      vrExitButton.position.set(0.73, -0.15, 0)
+      vrExitButton.userData.button = vrToggle
+      paintCard(vrExitButton, "Thoát VR", "#ffffff", false, 0.65)
+      vrBoard.add(vrExitButton)
+
       vrRouteButton = makeTextCard(0.32, 0.13, 320, 100, "600 30px Roboto, sans-serif", 1)
       vrRouteButton.position.set(-0.73, -0.15, 0)
       vrRouteButton.userData.button = document.querySelector("#open-route")
@@ -1178,7 +1186,7 @@
 
     function hitChoice(raycaster) {
       if (!vrBoard || !vrBoard.visible) return null
-      const targets = [...vrChoices, vrRouteButton, ...vrRouteCards]
+      const targets = [...vrChoices, vrExitButton, vrRouteButton, ...vrRouteCards]
       const hits = raycaster.intersectObjects(targets.filter((mesh) => mesh.visible), false)
       if (!hits.length) return null
       return hits[0].object.userData.button
