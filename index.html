@@ -86,7 +86,7 @@
   </style>
 </head>
 <body>
-  <div id="version">v0.0.6</div>
+  <div id="version">v0.0.7</div>
   <div id="status">Đang tải ảnh campus…</div>
   <div id="hud">
     <button id="back" type="button">Tay trái: về</button>
@@ -96,7 +96,7 @@
   </div>
   <div id="tour">
     <div id="tour-head">
-      <div id="tour-speaker"><img src="img/hanbok.jpg" alt="Người mặc hanbok"></div>
+      <div id="tour-speaker"><img src="img/vi-f.jpg" alt="Người nữ mặc áo dài"></div>
       <div id="tour-meta">
         <div id="tour-progress"></div>
         <div id="tour-score"></div>
@@ -345,6 +345,7 @@
     let resultFx = null
     let vrKo = null
     let vrVi = null
+    let vrSpeaker = null
     const vrChoices = []
     const pressed = { leftTrigger: false, leftY: false, rightTrigger: false }
     let drag = null
@@ -546,6 +547,8 @@
         new THREE.PlaneGeometry(width, height),
         new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthTest: false })
       )
+      mesh.renderOrder = 10
+      mesh.frustumCulled = false
       mesh.userData.canvas = canvas
       mesh.userData.texture = texture
       mesh.userData.font = font
@@ -593,9 +596,12 @@
       vrBoard.position.set(0, -0.58, -1.45)
       vrBoard.visible = false
       vrKo = makeTextCard(1.55, 0.28, 1024, 180, "600 34px Roboto, sans-serif", 3)
-      vrKo.position.y = 0.34
-      vrVi = makeTextCard(1.55, 0.22, 1024, 140, "30px Roboto, sans-serif", 2)
-      vrVi.position.y = 0.08
+      vrKo.position.y = 0.44
+      vrVi = makeTextCard(1.55, 0.32, 1024, 230, "32px Roboto, sans-serif", 5)
+      vrVi.position.y = 0.12
+      vrSpeaker = makeTextCard(0.23, 0.23, 192, 192, "", 1)
+      vrSpeaker.position.y = 0.66
+      vrBoard.add(vrSpeaker)
       vrBoard.add(vrKo)
       vrBoard.add(vrVi)
       for (let i = 0; i < 3; i += 1) {
@@ -814,22 +820,52 @@
     }
 
     function syncVrBoard() {
-      if (!vrBoard) return
-      const open = document.querySelector("#tour").classList.contains("open")
-      vrBoard.visible = renderer.xr.isPresenting && open
+      vrBoard.visible = renderer.xr.isPresenting
       if (!vrBoard.visible) return
-      const ko = document.querySelector("#tour-ko").textContent
-      const vi = document.querySelector("#tour-text").textContent
-      const buttons = [...document.querySelectorAll("#tour-choices button")]
-      const key = ko + "\n" + vi + "\n" + buttons.map((button) => button.textContent).join("|")
+      const audience = document.querySelector("#audience")
+      const box = tourBox()
+      const choosingRole = audience.classList.contains("open")
+      const touring = box.root.classList.contains("open")
+      const subtitle = choosingRole ? "Bạn là ai?" : touring ? box.text.textContent : ""
+      const spoken = touring && !choosingRole ? box.ko.textContent : ""
+      const image = document.querySelector("#tour-speaker img")
+      const showSpeaker = touring && !choosingRole && image.complete && image.naturalWidth > 0
+      const buttons = choosingRole
+        ? [...audience.querySelectorAll(".roles button")]
+        : touring
+          ? [...box.choices.querySelectorAll("button")]
+          : [document.querySelector("#start-tour")]
+      if (touring && !choosingRole && !buttons.length) {
+        if (!box.next.hidden) buttons.push(box.next)
+        if (!box.home.hidden) buttons.push(box.home)
+      }
+
+      for (let i = 0; i < vrChoices.length; i += 1) {
+        vrChoices[i].userData.button = buttons[i] || null
+      }
+      const key = JSON.stringify([spoken, subtitle, showSpeaker && image.src, buttons.map((button) => button.textContent)])
       if (vrBoard.userData.key === key) return
       vrBoard.userData.key = key
-      paintCard(vrKo, ko, "#ffffff")
-      paintCard(vrVi, vi, "#d6ecff")
+      paintCard(vrKo, spoken, "#ffffff")
+      paintCard(vrVi, subtitle, "#d6ecff")
+      vrSpeaker.visible = showSpeaker
+      if (showSpeaker) {
+        const canvas = vrSpeaker.userData.canvas
+        const ctx = canvas.getContext("2d")
+        const size = Math.min(image.naturalWidth, image.naturalHeight)
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        ctx.save()
+        ctx.beginPath()
+        ctx.arc(96, 96, 94, 0, Math.PI * 2)
+        ctx.clip()
+        ctx.drawImage(image, (image.naturalWidth - size) / 2, (image.naturalHeight - size) / 2,
+          size, size, 0, 0, canvas.width, canvas.height)
+        ctx.restore()
+        vrSpeaker.userData.texture.needsUpdate = true
+      }
       for (let i = 0; i < vrChoices.length; i += 1) {
-        const button = buttons[i] || null
-        vrChoices[i].userData.button = button
-        paintCard(vrChoices[i], button ? button.textContent : "", "#ffffff")
+        vrChoices[i].position.x = (i - (buttons.length - 1) / 2) * 0.54
+        paintCard(vrChoices[i], buttons[i]?.textContent || "", "#ffffff")
       }
     }
 
@@ -1247,7 +1283,8 @@
             if (spot) openSpot(spot, tourToken)
             else {
               const id = hitPin(ray)
-              if (id) selectPlace(id)
+              if (id && !document.body.classList.contains("touring") &&
+                  !document.querySelector("#audience").classList.contains("open")) selectPlace(id)
             }
           }
         }
@@ -1613,7 +1650,7 @@
     function voiceParts() {
       const voice = ROUTES[routeIndex].voice || "vi-f"
       const bits = voice.split("-")
-      return { lang: bits[0] || "ko", male: bits[1] === "m" }
+      return { lang: bits[0] || "vi", male: bits[1] === "m" }
     }
 
     function scoreLine(lang, count) {
@@ -2082,10 +2119,14 @@
       box.again.hidden = false
       box.score.textContent = ""
       box.progress.textContent = ROUTES[routeIndex].name
+      box.ko.textContent = ""
+      box.text.textContent = ""
+      box.choices.replaceChildren()
       setTouring(true)
       document.querySelector("#start-tour").textContent = "Làm lại"
       const stops = ROUTES[routeIndex].stops
       await goTo("overview")
+      if (token !== tourToken) return
       box.progress.textContent = "Nhìn quanh"
       showSpoken(box, LOOK_LINE[voiceParts().lang] || LOOK_LINE.vi, LOOK_LINE.vi)
       box.choices.replaceChildren()
@@ -2093,17 +2134,10 @@
       box.next.onclick = () => {
         if (tourSkip) tourSkip()
       }
+      const continueTour = new Promise((resolve) => { tourSkip = resolve })
       await speakClips(["audio/look-around.wav"], token)
       if (token !== tourToken) return
-      await new Promise((resolve) => {
-        let settled = false
-        const finish = () => {
-          if (settled) return
-          settled = true
-          resolve()
-        }
-        tourSkip = finish
-      })
+      await continueTour
       if (token !== tourToken) return
       for (let index = 0; index < stops.length; index += 1) {
         if (token !== tourToken) return
