@@ -86,7 +86,7 @@
   </style>
 </head>
 <body>
-  <div id="version">v0.0.10</div>
+  <div id="version">v0.0.11</div>
   <div id="status">Đang tải ảnh campus…</div>
   <div id="hud">
     <button id="back" type="button">Tay trái: về</button>
@@ -2042,14 +2042,24 @@
           explainAudio: item.explainAudio,
           done: null
         }
-        box.score.textContent = "Câu " + (index + 1) + "/" + items.length + ". Đúng " + correct + "."
-        showSpoken(box, questionSpoken(item), item.q)
-        showChoices(round, token)
-        const files = ["audio/num-" + (index + 1) + ".wav", item.qAudio]
-        for (const choice of choices) files.push("audio/letter-" + choice.letter.toLowerCase() + ".wav", choice.audio)
+        const questionNumber = "Câu " + (index + 1) + "/" + items.length
+        box.score.textContent = questionNumber + ". Đúng " + correct + "."
+        box.choices.replaceChildren()
+        box.next.hidden = true
+        const question = questionSpoken(item)
+        const korean = voiceParts().lang === "ko"
+        showSpoken(box, korean ? question : questionNumber + " · " + question, questionNumber + " · " + item.q)
+        await speakClips(["audio/num-" + (index + 1) + ".wav", item.qAudio], token)
+        if (token !== tourToken) return
+
         const answered = new Promise((resolve) => {
           round.done = resolve
         })
+        showChoices(round, token)
+        const files = choices.flatMap((choice) => [
+          "audio/letter-" + choice.letter.toLowerCase() + ".wav",
+          choice.audio
+        ])
         await speakClips(files, token)
         if (token !== tourToken) return
         const hit = await answered
