@@ -25,8 +25,6 @@
     @keyframes talk { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.55); } 100% { box-shadow: 0 0 0 14px rgba(255,255,255,0); } }
     #tour-meta { flex: 1; min-width: 0; }
     #tour-progress { font-size: 18px; font-weight: 700; line-height: 1.35; }
-    #tour-score, #tour-score:empty { margin: 0; }
-    #tour-score:not(:empty) { margin-top: 2px; color: #d6ecff; font-size: 14px; }
     #tour-again { flex: none; background: transparent; color: #f0d7a2; border: 1px solid rgba(240,215,162,.5); padding: 8px 10px; font-size: 14px; }
     #ko, #sub, #tour-ko, #tour-text { background: transparent; padding: 0; }
     #ko, #tour-ko { margin-top: 14px; font-size: 18px; line-height: 1.45; }
@@ -35,9 +33,9 @@
     #start-tour { background: #0e6b4f; }
     #tour-next { background: #0e6b4f; }
     #tour-home, #open-route { background: #5a3e16; }
-    #choices, #tour-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-    #choices button, #tour-choices button { text-align: left; min-height: 48px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
-    #tour-choices button:disabled, #choices button:disabled { opacity: .55; }
+    #choices { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    #choices button { text-align: left; min-height: 48px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+    #choices button:disabled { opacity: .55; }
     #route { position: fixed; right: 16px; top: 16px; z-index: 4; width: min(340px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 12px; border-radius: 22px; background: rgba(12,16,22,.9); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
     #route .route { margin-top: 8px; padding: 8px; border-radius: 16px; background: rgba(255,255,255,.04); }
     #route .route.on { background: rgba(230,168,23,.16); }
@@ -50,19 +48,8 @@
     #route .voices.open { display: flex; }
     #route .voice-current { width: calc(100% - 16px); margin: 4px 8px 0; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
     #route .voices button { flex: 1 1 30%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
-    #tour-prize { margin-top: 14px; padding: 16px 12px 14px; border-radius: 18px; text-align: center; }
-    #tour-prize.win { background: rgba(230,168,23,.18); }
-    #tour-prize.lose { background: rgba(255,255,255,.06); }
-    #tour-prize .gift { width: 64px; height: 48px; margin: 0 auto 8px; position: relative; background: #d23b3b; border-radius: 4px; box-shadow: inset 0 16px 0 #e24a4a; }
-    #tour-prize .gift:before { content: ""; position: absolute; left: 28px; top: -10px; bottom: -4px; width: 8px; background: #ffd15c; }
-    #tour-prize .gift:after { content: ""; position: absolute; left: 16px; top: -18px; width: 14px; height: 14px; border: 4px solid #ffd15c; border-bottom: 0; border-radius: 14px 14px 0 0; }
-    #tour-prize.lose .gift { display: none; }
-    #tour-prize .prize-label { font-size: 22px; font-weight: 700; }
-    #tour-prize.win .prize-label { color: #ffd15c; }
-    #tour-prize.lose .prize-label { color: #d5dde6; font-size: 28px; }
     #route .voices button.on-f, #route .voice-current.on-f { background: #c2185b; border-color: transparent; }
     #route .voices button.on-m, #route .voice-current.on-m { background: #1565c0; border-color: transparent; }
-    #route .quiz { width: 100%; margin-top: 10px; background: transparent; border: 1px solid rgba(255,255,255,.2); color: #f0d7a2; }
     #audience { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(360px, calc(100vw - 32px)); padding: 18px; border-radius: 22px; background: rgba(12,16,22,.94); box-shadow: 0 16px 40px rgba(0,0,0,.4); }
     #audience.open { display: block; }
     #audience .title { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
@@ -83,6 +70,7 @@
     #spot-box .spot-photos { display: flex; gap: 8px; overflow-x: auto; }
     #spot-box .spot-photos img { height: min(42vh, 320px); width: auto; border-radius: 12px; background: #111; }
     #spot-box .spot-close { width: 100%; margin-top: 12px; background: #0e6b4f; min-height: 48px; }
+    #credit { position: fixed; right: 16px; bottom: 3px; z-index: 5; font-size: 9px; line-height: 1; color: rgba(255,255,255,.8); text-shadow: 0 1px 3px #000; pointer-events: none; }
   </style>
 </head>
 <body>
@@ -99,14 +87,11 @@
       <div id="tour-speaker"><img src="img/vi-f.jpg" alt="Người nữ mặc áo dài"></div>
       <div id="tour-meta">
         <div id="tour-progress"></div>
-        <div id="tour-score"></div>
       </div>
       <button id="tour-again" type="button" hidden>Làm lại</button>
     </div>
     <div id="tour-ko"></div>
     <div id="tour-text"></div>
-    <div id="tour-prize" hidden><div class="gift"></div><div class="prize-label"></div></div>
-    <div id="tour-choices"></div>
     <button id="tour-next" type="button" hidden>Tiếp</button>
     <button id="tour-home" type="button" hidden>Về</button>
   </div>
@@ -135,6 +120,7 @@
     <div id="sub"></div>
     <div id="choices"></div>
   </div>
+  <footer id="credit">Phát triển bởi NgoTra</footer>
   <script type="module">
     import * as THREE from "https://unpkg.com/three@0.170.0/build/three.module.js"
     import { VRButton } from "https://unpkg.com/three@0.170.0/examples/jsm/webxr/VRButton.js"
@@ -336,20 +322,17 @@
     const spotMeshes = []
     let spotIcon = null
     let audienceRole = ""
-    let pendingStart = "tour"
     let lookMeter = { active: false, seconds: 0, lastYaw: 0, lastPitch: 0 }
     let spotBusy = false
     let aiPlane = null
     let caption = null
     let captionTimer = 0
     let vrBoard = null
-    let resultFx = null
     let vrKo = null
     let vrVi = null
     let vrSpeaker = null
     let vrMuhan = null
     const vrChoices = []
-    let vrQuizHome = null
     let vrExitButton = null
     let vrRouteButton = null
     const vrRouteCards = []
@@ -629,13 +612,6 @@
         vrBoard.add(mesh)
         vrChoices.push(mesh)
       }
-      vrQuizHome = makeTextCard(0.32, 0.13, 320, 100, "600 30px Roboto, sans-serif", 1)
-      vrQuizHome.position.set(-0.73, -0.15, 0)
-      vrQuizHome.userData.button = document.querySelector("#tour-home")
-      paintCard(vrQuizHome, vrQuizHome.userData.button.textContent, "#ffffff", false, 0.65)
-      vrQuizHome.visible = false
-      vrBoard.add(vrQuizHome)
-
       vrExitButton = makeTextCard(0.32, 0.13, 320, 100, "600 30px Roboto, sans-serif", 1)
       vrExitButton.position.set(0.73, -0.15, 0)
       vrExitButton.userData.button = vrToggle
@@ -654,213 +630,11 @@
         vrBoard.add(card)
         vrRouteCards.push(card)
       }
+      const credit = makeTextCard(0.38, 0.06, 320, 52, "23px Roboto, sans-serif", 1)
+      credit.position.set(0, -0.34, 0)
+      paintCard(credit, document.querySelector("#credit").textContent, "#d6ecff", false, 0.25)
+      vrBoard.add(credit)
       camera.add(vrBoard)
-    }
-
-    function makeResultMark(hit) {
-      const group = new THREE.Group()
-      const disc = new THREE.Mesh(
-        new THREE.CircleGeometry(0.22, 32),
-        new THREE.MeshBasicMaterial({
-          color: hit ? 0x148a45 : 0xb42318,
-          transparent: true,
-          side: THREE.DoubleSide
-        })
-      )
-      disc.position.z = -0.04
-      const material = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true })
-      group.add(disc)
-      if (hit) {
-        const left = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.04), material)
-        left.position.set(-0.05, -0.03, 0)
-        left.rotation.z = 0.7
-        const right = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.28, 0.04), material)
-        right.position.set(0.06, 0.03, 0)
-        right.rotation.z = -0.95
-        group.add(left, right)
-      } else {
-        const slash = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.04), material)
-        slash.rotation.z = 0.78
-        const back = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.04), material)
-        back.rotation.z = -0.78
-        group.add(slash, back)
-      }
-      group.userData.material = material
-      group.userData.disc = disc.material
-      return group
-    }
-
-    function makeResultFx() {
-      resultFx = new THREE.Group()
-      resultFx.position.set(0.28, 0.2, -1.6)
-      resultFx.visible = false
-      const ok = makeResultMark(true)
-      const bad = makeResultMark(false)
-      const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.42, 0.025, 10, 40),
-        new THREE.MeshBasicMaterial({ color: 0xffd15c, transparent: true })
-      )
-      const sparks = []
-      const sparkGeo = new THREE.SphereGeometry(0.035, 8, 8)
-      for (let i = 0; i < 36; i += 1) {
-        const mesh = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }))
-        mesh.visible = false
-        resultFx.add(mesh)
-        sparks.push(mesh)
-      }
-      const actor = new THREE.Sprite(new THREE.SpriteMaterial({
-        transparent: true,
-        alphaTest: 0.3,
-        depthWrite: false
-      }))
-      actor.visible = false
-      const gift = new THREE.Group()
-      const boxMat = new THREE.MeshBasicMaterial({ color: 0xd23b3b })
-      const lidMat = new THREE.MeshBasicMaterial({ color: 0xe24a4a })
-      const ribbonMat = new THREE.MeshBasicMaterial({ color: 0xffd15c })
-      const giftBox = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.34), boxMat)
-      const lid = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.08, 0.38), lidMat)
-      lid.position.y = 0.17
-      const ribbonY = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.36, 0.36), ribbonMat)
-      const ribbonZ = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.36, 0.07), ribbonMat)
-      const bow = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), ribbonMat)
-      bow.position.y = 0.28
-      gift.add(giftBox, lid, ribbonY, ribbonZ, bow)
-      gift.visible = false
-      const regret = makeTextPlane("Tiếc quá", "#2a3340")
-      regret.visible = false
-      resultFx.add(ok, bad, ring, actor, gift, regret)
-      resultFx.userData.ok = ok
-      resultFx.userData.bad = bad
-      resultFx.userData.ring = ring
-      resultFx.userData.sparks = sparks
-      resultFx.userData.actor = actor
-      resultFx.userData.gift = gift
-      resultFx.userData.regret = regret
-      resultFx.userData.mode = "quiz"
-      camera.add(resultFx)
-    }
-
-    function makeTextPlane(words, color) {
-      const canvas = document.createElement("canvas")
-      canvas.width = 512
-      canvas.height = 160
-      const ctx = canvas.getContext("2d")
-      ctx.fillStyle = color
-      ctx.fillRect(0, 0, 512, 160)
-      ctx.fillStyle = "#f4f7fb"
-      ctx.font = "700 72px Roboto, sans-serif"
-      ctx.textAlign = "center"
-      ctx.textBaseline = "middle"
-      ctx.fillText(words, 256, 84)
-      const mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.72, 0.22),
-        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true })
-      )
-      return mesh
-    }
-
-    function fitActor(texture, height) {
-      const actor = resultFx.userData.actor
-      const aspect = texture.image.width / texture.image.height
-      actor.material.map = texture
-      actor.scale.set(height * aspect, height, 1)
-      actor.visible = true
-    }
-
-    function playResultFx(hit) {
-      if (!resultFx) return
-      resultFx.visible = true
-      resultFx.userData.mode = "quiz"
-      resultFx.userData.hit = hit
-      resultFx.userData.start = performance.now()
-      resultFx.userData.ok.visible = hit
-      resultFx.userData.bad.visible = !hit
-      resultFx.userData.ring.visible = hit
-      resultFx.userData.gift.visible = false
-      resultFx.userData.regret.visible = false
-      const actor = resultFx.userData.actor
-      actor.material.rotation = 0
-      if (actor && mascotMaps.stand) fitActor(hit ? mascotMaps.pointLeft : mascotMaps.stand, hit ? 0.62 : 0.5)
-      const sparks = resultFx.userData.sparks
-      for (let i = 0; i < sparks.length; i += 1) {
-        const mesh = sparks[i]
-        const spin = (i / sparks.length) * Math.PI * 2
-        const lift = hit ? (i % 5) * 0.18 - 0.36 : -0.2 - (i % 6) * 0.08
-        const depth = -0.15 - (i % 4) * 0.18
-        mesh.userData.dir = new THREE.Vector3(Math.cos(spin), lift, depth).normalize()
-        mesh.position.set(0, 0, 0)
-        mesh.material.color.set(hit ? (i % 2 ? 0x37d67a : 0xffd15c) : 0xff5a5a)
-        mesh.visible = true
-      }
-    }
-
-    function playEndFx(won) {
-      if (!resultFx) return
-      resultFx.visible = true
-      resultFx.userData.mode = "end"
-      resultFx.userData.hit = won
-      resultFx.userData.start = performance.now()
-      resultFx.userData.ok.visible = false
-      resultFx.userData.bad.visible = false
-      resultFx.userData.ring.visible = false
-      for (const mesh of resultFx.userData.sparks) mesh.visible = false
-      resultFx.userData.gift.visible = won
-      resultFx.userData.regret.visible = !won
-      const actor = resultFx.userData.actor
-      actor.material.rotation = 0
-      if (mascotMaps.stand) fitActor(won ? mascotMaps.pointLeft : mascotMaps.stand, won ? 0.62 : 0.5)
-    }
-
-    function updateResultFx() {
-      if (!resultFx || !resultFx.visible) return
-      if (resultFx.userData.mode === "end") {
-        const wave = (performance.now() - resultFx.userData.start) / 1000
-        const gift = resultFx.userData.gift
-        gift.position.y = Math.sin(wave * 2.2) * 0.06
-        gift.rotation.y = wave * 0.7
-        const actor = resultFx.userData.actor
-        if (resultFx.userData.hit) {
-          actor.position.set(0.46, Math.abs(Math.sin(wave * 3)) * 0.08, 0.08)
-          actor.material.rotation = 0
-        } else {
-          actor.position.set(0.34, -0.16, 0.08)
-          actor.material.rotation = 0.4
-          resultFx.userData.regret.position.set(-0.16, 0.16, 0)
-        }
-        return
-      }
-      const elapsed = (performance.now() - resultFx.userData.start) / 1600
-      const mark = resultFx.userData.hit ? resultFx.userData.ok : resultFx.userData.bad
-      const pop = Math.min(elapsed / 0.16, 1)
-      mark.scale.setScalar(0.35 + pop * 0.85)
-      if (elapsed < 1) {
-        mark.position.y = resultFx.userData.hit ? Math.sin(elapsed * Math.PI) * 0.14 : Math.sin(elapsed * 36) * 0.04
-      }
-      mark.userData.material.opacity = 1
-      const ring = resultFx.userData.ring
-      const fade = elapsed >= 1 ? 0 : (elapsed > 0.65 ? 1 - (elapsed - 0.65) / 0.35 : 1)
-      if (ring.visible) {
-        ring.scale.setScalar(0.35 + Math.min(elapsed, 1) * 2.4)
-        ring.material.opacity = fade * 0.9
-        if (elapsed >= 1) ring.visible = false
-      }
-      const actor = resultFx.userData.actor
-      if (actor && actor.visible) {
-        const hop = resultFx.userData.hit ? Math.abs(Math.sin(Math.min(elapsed, 1) * Math.PI * 2)) * 0.14 : 0
-        const shake = resultFx.userData.hit ? 0 : Math.sin(elapsed * 30) * 0.04
-        actor.position.set(0.4 + shake, -0.02 + hop, 0.08)
-      }
-      const travel = resultFx.userData.hit ? Math.min(elapsed, 1) * 1.25 : Math.min(elapsed, 1) * 0.7
-      for (const mesh of resultFx.userData.sparks) {
-        if (elapsed >= 1) {
-          mesh.visible = false
-          continue
-        }
-        mesh.position.copy(mesh.userData.dir).multiplyScalar(travel)
-        mesh.scale.setScalar(Math.max(0.2, 1 - elapsed))
-        mesh.material.opacity = fade
-      }
     }
 
     function syncVrBoard() {
@@ -902,8 +676,6 @@
         vrMuhan.userData.texture.needsUpdate = true
         vrMuhan.userData.imageSource = closingImage.src
       }
-      const quiz = touring && !choosingRole && box.root.classList.contains("quiz-active")
-      vrQuizHome.visible = quiz && !box.home.hidden
       const sceneCount = touring && !choosingRole ? box.progress.dataset.sceneCount : ""
       const text = choosingRole ? "Bạn là ai?" : choosingVoice ? "Chọn giọng đọc · " + selectedRoute.name : touring ? box.text.textContent : ""
       const subtitle = [sceneCount, text].filter(Boolean).join(" · ")
@@ -912,21 +684,18 @@
       const showSpeaker = touring && !choosingRole && image.complete && image.naturalWidth > 0
       const buttons = choosingRole
         ? [...audience.querySelectorAll(".roles button")]
-        : touring
-          ? [...box.choices.querySelectorAll("button")]
-          : choosingRoute ? [] : [document.querySelector("#start-tour")]
-      if (touring && !choosingRole && !buttons.length) {
+        : touring || choosingRoute ? [] : [document.querySelector("#start-tour")]
+      if (touring && !choosingRole) {
         if (!box.next.hidden) buttons.push(box.next)
-        if (!quiz && !box.home.hidden) buttons.push(box.home)
+        if (!box.home.hidden) buttons.push(box.home)
       }
 
       for (let i = 0; i < vrChoices.length; i += 1) {
         vrChoices[i].userData.button = buttons[i] || null
       }
-      const key = JSON.stringify([quiz, spoken, subtitle, showSpeaker && image.src, buttons.map((button) => button.textContent)])
+      const key = JSON.stringify([spoken, subtitle, showSpeaker && image.src, buttons.map((button) => button.textContent)])
       if (vrBoard.userData.key === key) return
       vrBoard.userData.key = key
-      vrVi.position.y = quiz ? 0.81 : 0.14
       const subtitleHeight = paintCard(vrVi, subtitle, "#d6ecff", true, 0.42)
       vrKo.position.y = vrVi.position.y + (subtitleHeight ? subtitleHeight + 0.012 : 0)
       paintCard(vrKo, spoken, "#ffffff", true, 0.42)
@@ -946,7 +715,7 @@
         vrSpeaker.userData.texture.needsUpdate = true
       }
       for (let i = 0; i < vrChoices.length; i += 1) {
-        vrChoices[i].position.set((i - (buttons.length - 1) / 2) * 0.54, quiz ? 0.49 : -0.2, 0)
+        vrChoices[i].position.set((i - (buttons.length - 1) / 2) * 0.54, -0.2, 0)
         paintCard(vrChoices[i], buttons[i]?.textContent || "", "#ffffff")
       }
     }
@@ -1057,27 +826,8 @@
     }
 
     function primeTourAudio() {
-      const urls = ["audio/right.wav", "audio/wrong.wav", "audio/choose.wav"]
-      for (let n = 0; n <= 5; n += 1) urls.push("audio/r8-score-" + n + ".wav")
-      for (const letter of ["a", "b", "c"]) urls.push("audio/letter-" + letter + ".wav")
-      for (let n = 1; n <= 5; n += 1) urls.push("audio/num-" + n + ".wav")
-      for (const route of ROUTES) {
-        for (const id of route.stops) if (PLACES[id].audio) urls.push(PLACES[id].audio)
-        if (!route.questions) continue
-        for (const item of route.questions) {
-          urls.push(item.qAudio)
-          if (item.explainAudio) urls.push(item.explainAudio)
-          for (const option of item.options) urls.push(option.audio)
-        }
-      }
-      for (const group of QUIZ_GROUPS) {
-        for (const item of group) {
-          urls.push(item.qAudio)
-          if (item.explainAudio) urls.push(item.explainAudio)
-          for (const option of item.options) urls.push(option.audio)
-        }
-      }
-      for (const url of new Set(urls)) primeClip(url)
+      const urls = new Set(ROUTES.flatMap((route) => route.stops.map((id) => PLACES[id].audio)))
+      for (const url of urls) if (url) primeClip(url)
     }
 
     function speakFiles(files, done) {
@@ -1334,8 +1084,6 @@
       const audio = role === "parent" ? "audio/muhan-parent.wav" : "audio/muhan-student.wav"
       const node = document.querySelector("#tour-muhan")
       const tour = tourBox()
-      hidePrize()
-      if (resultFx) resultFx.visible = false
       showSpoken(tour, line, line)
       node.classList.add("open")
       node.classList.add("talking")
@@ -1345,7 +1093,7 @@
 
     function hitChoice(raycaster) {
       if (!vrBoard || !vrBoard.visible) return null
-      const targets = [...vrChoices, vrQuizHome, vrExitButton, vrRouteButton, ...vrRouteCards]
+      const targets = [...vrChoices, vrExitButton, vrRouteButton, ...vrRouteCards]
       const hits = raycaster.intersectObjects(targets.filter((mesh) => mesh.visible), false)
       if (!hits.length) return null
       return hits[0].object.userData.button
@@ -1451,7 +1199,6 @@
       updateLookMeter()
       updateMascot()
       syncVrBoard()
-      updateResultFx()
       if (frameXr) {
         for (const controller of [renderer.xr.getController(0), renderer.xr.getController(1)]) {
           readHand(controller)
@@ -1551,83 +1298,6 @@
       vi: "Chọn kính lúp để tham quan thêm, hoặc bấm Tiếp.",
       en: "Tap the magnifier to explore more, or press Next."
     }
-    const EIGHT_QUIZ = [
-      {
-        q: "Ga Gachon University thuộc tuyến nào?",
-        qKo: "가천대역은 어느 노선인가요?",
-        qEn: "Which line is Gachon University station on?",
-        qAudio: "audio/r8-q-line.wav",
-        explainKo: "가천대역은 수인분당선이에요. 서울 중심으로 가요.",
-        explain: "Ga thuộc tuyến Suin–Bundang, chạy về hướng trung tâm Seoul.",
-        explainEn: "The station is on the Suin–Bundang line, which runs toward central Seoul.",
-        explainAudio: "audio/r8-why-line.wav",
-        options: [
-          { vi: "Suin–Bundang", ko: "수인분당선", en: "Suin–Bundang", audio: "audio/r8-opt-suin.wav", say: ["suin", "bundang"] },
-          { vi: "Tuyến vòng Seoul", ko: "서울 순환선", en: "Seoul loop line", audio: "audio/opt-seoul-loop.wav", say: ["vong seoul"] },
-          { vi: "Tuyến sân bay", ko: "공항철도", en: "Airport line", audio: "audio/opt-airport-line.wav", say: ["san bay"] }
-        ]
-      },
-      {
-        q: "Từ nam Seoul đến trường mất khoảng bao lâu bằng bus hoặc tàu?",
-        qKo: "서울 남쪽에서 학교까지 얼마나 걸려요?",
-        qEn: "About how long does it take from southern Seoul by bus or train?",
-        qAudio: "audio/r8-q-time.wav",
-        explainKo: "버스나 지하철로 약 30분에서 40분이에요.",
-        explain: "Khoảng 30-40 phút bằng bus hoặc tàu điện.",
-        explainEn: "About 30 to 40 minutes by bus or train.",
-        explainAudio: "audio/r8-why-time.wav",
-        options: [
-          { vi: "Khoảng 30-40 phút", ko: "약 30분에서 40분", en: "About 30 to 40 minutes", audio: "audio/r8-opt-time.wav", say: ["30", "40", "ba muoi", "bon muoi"] },
-          { vi: "Khoảng 2 giờ", ko: "약 2시간", en: "About 2 hours", audio: "audio/r8-opt-two-hours.wav", say: ["2 gio", "hai gio"] },
-          { vi: "Khoảng 5 phút", ko: "약 5분", en: "About 5 minutes", audio: "audio/r8-opt-five-min.wav", say: ["5 phut", "nam phut"] }
-        ]
-      },
-      {
-        q: "Gachon Hall xây năm nào?",
-        qKo: "가천관은 몇 년에 지었나요?",
-        qEn: "In what year was Gachon Hall built?",
-        qAudio: "audio/r8-q-year.wav",
-        explainKo: "2014년에 지었고, 지상 12층, 지하 2층이에요.",
-        explain: "Xây năm 2014, cao 12 tầng và 2 tầng hầm.",
-        explainEn: "It was built in 2014, with 12 floors and 2 basement levels.",
-        explainAudio: "audio/r8-why-year.wav",
-        options: [
-          { vi: "2014", ko: "2014년", en: "2014", audio: "audio/r8-opt-2014.wav", say: ["2014", "hai khong mot bon"] },
-          { vi: "2008", ko: "2008년", en: "2008", audio: "audio/r8-opt-2008.wav", say: ["2008"] },
-          { vi: "2024", ko: "2024년", en: "2024", audio: "audio/r8-opt-2024.wav", say: ["2024"] }
-        ]
-      },
-      {
-        q: "Tượng Infinity tượng trưng cho điều gì?",
-        qKo: "무한대 조형물은 무엇을 나타내나요?",
-        qEn: "What does the Infinity sculpture stand for?",
-        qAudio: "audio/r8-q-infinity.wav",
-        explainKo: "한계 없는 발전을 나타내요. 공식 마스코트도 이 조형물을 바탕으로 만들었어요.",
-        explain: "Sự phát triển không giới hạn. Linh vật chính thức của trường dựa trên tượng này.",
-        explainEn: "Unlimited growth. The official mascot was designed from this sculpture.",
-        explainAudio: "audio/r8-why-infinity.wav",
-        options: [
-          { vi: "Sự phát triển không giới hạn", ko: "한계 없는 발전", en: "Unlimited growth", audio: "audio/r8-opt-limitless.wav", say: ["khong gioi han", "phat trien"] },
-          { vi: "Ga tàu", ko: "기차역", en: "The train station", audio: "audio/opt-train.wav", say: ["ga tau"] },
-          { vi: "Ký túc xá", ko: "기숙사", en: "The residence hall", audio: "audio/r8-opt-dorm.wav", say: ["ky tuc"] }
-        ]
-      },
-      {
-        q: "Theo báo năm 2022, ký túc xá số 3 chứa bao nhiêu người?",
-        qKo: "2022년 보도에서 제3기숙사는 몇 명인가요?",
-        qEn: "According to the 2022 report, how many people does Residence Hall 3 hold?",
-        qAudio: "audio/r8-q-dorm.wav",
-        explainKo: "제3기숙사는 720명이에요. 제1기숙사는 636명, 제2기숙사는 984명이에요.",
-        explain: "Nhà 3 chứa 720 người. Nhà 1 là 636 người, nhà 2 là 984 người.",
-        explainEn: "Hall 3 holds 720 people. Hall 1 holds 636, and Hall 2 holds 984.",
-        explainAudio: "audio/r8-why-dorm.wav",
-        options: [
-          { vi: "720 người", ko: "720명", en: "720 people", audio: "audio/r8-opt-720.wav", say: ["720", "bay tram hai muoi"] },
-          { vi: "636 người", ko: "636명", en: "636 people", audio: "audio/r8-opt-636.wav", say: ["636"] },
-          { vi: "984 người", ko: "984명", en: "984 people", audio: "audio/r8-opt-984.wav", say: ["984"] }
-        ]
-      }
-    ]
     const OLD_LINES = {
       vision: {
         ko: "이 건물은 분당선 가천대역과 바로 연결돼요. 과정은 베트남에서 2년, 한국에서 2년이고, 그다음엔 이 캠퍼스에서 공부해요.",
@@ -1688,58 +1358,37 @@
       {
         name: "8 điểm",
         stops: ["fountain", "vision", "10", "09", "08", "maker", "ai", "14", "12"],
-        questions: EIGHT_QUIZ,
+        eightPoints: true,
         voice: "vi-f"
       },
       {
         name: "Sân trường",
         stops: ["overview", "vision", "08", "09", "11", "19"],
-        quiz: [0, 1, 2, 4, 5],
         voice: "vi-f"
       },
       {
         name: "Chỗ học",
         stops: ["overview", "maker", "ai", "05", "06", "07", "10", "12"],
-        quiz: [2, 3, 7, 8, 9],
         voice: "vi-f"
       },
       {
         name: "Ký túc",
         stops: ["overview", "fountain", "13", "14", "16"],
-        quiz: [1, 3, 6, 9],
         voice: "vi-f"
       },
       {
         name: "Y và xưởng",
         stops: ["vision", "fountain", "maker", "15", "18", "20", "21", "22", "23", "24"],
-        quiz: [4, 5, 6, 8],
         voice: "vi-f"
       }
     ]
     const VOICE_CHOICES = [["ko-f", "Hàn · Nữ"], ["ko-m", "Hàn · Nam"], ["vi-f", "Việt · Nữ"], ["vi-m", "Việt · Nam"], ["en-f", "Anh · Nữ"], ["en-m", "Anh · Nam"]]
     let routeIndex = 0
     let voiceOn = false
-    const PRIZE_LINE = {
-      ko: "3문제 이상 맞혀서 선물을 받아요.",
-      vi: "Đủ 3 câu, nhận quà may mắn.",
-      en: "You got at least 3 right, so you receive a lucky gift."
-    }
-    const REGRET_LINE = {
-      ko: "아쉬워요. 3문제 이상 맞춰야 선물을 받아요.",
-      vi: "Tiếc quá, chưa đủ 3 câu nên chưa có quà.",
-      en: "What a shame. You need 3 right answers to receive the gift."
-    }
-
     function voiceParts() {
       const voice = ROUTES[routeIndex].voice || "vi-f"
       const bits = voice.split("-")
       return { lang: bits[0] || "vi", male: bits[1] === "m" }
-    }
-
-    function scoreLine(lang, count) {
-      if (lang === "ko") return "5문제 중 " + count + "문제를 맞혔어요."
-      if (lang === "en") return "You got " + count + " out of 5."
-      return "Bạn đúng " + count + " trên 5 câu."
     }
 
     function voiced(url) {
@@ -1780,7 +1429,7 @@
 
     function routePlace(id) {
       const place = PLACES[id]
-      const old = !ROUTES[routeIndex].questions && OLD_LINES[id]
+      const old = !ROUTES[routeIndex].eightPoints && OLD_LINES[id]
       if (!old) return place
       return Object.assign({}, place, old)
     }
@@ -1792,152 +1441,8 @@
       return place.ko
     }
 
-    function questionSpoken(item) {
-      const lang = voiceParts().lang
-      if (lang === "en") return item.qEn || item.q
-      if (lang === "vi") return item.q
-      return item.qKo
-    }
-
-    function explainSpoken(item) {
-      const lang = voiceParts().lang
-      if (lang === "en") return item.explainEn || item.explain
-      if (lang === "vi") return item.explain
-      return item.explainKo
-    }
-
-    function optionSpoken(choice) {
-      const lang = voiceParts().lang
-      if (lang === "en") return choice.en || choice.text
-      if (lang === "vi") return choice.text
-      return choice.ko
-    }
-
-    function showPrize(won) {
-      const node = document.querySelector("#tour-prize")
-      node.hidden = false
-      node.className = won ? "win" : "lose"
-      node.querySelector(".prize-label").textContent = won ? "Quà may mắn" : "Tiếc quá"
-    }
-
-    function hidePrize() {
-      const node = document.querySelector("#tour-prize")
-      node.hidden = true
-      node.className = ""
-    }
-    const SCORE_KO = [
-      "4문제 중 0문제를 맞혔어요.",
-      "4문제 중 1문제를 맞혔어요.",
-      "4문제 중 2문제를 맞혔어요.",
-      "4문제 중 3문제를 맞혔어요.",
-      "4문제 중 4문제를 맞혔어요."
-    ]
-    const QUIZ_GROUPS = [
-      [
-        { q: "Campus vừa xem ở nước nào?", qKo: "방금 본 캠퍼스는 어느 나라예요?", qAudio: "audio/q-country.wav", explainKo: "이 캠퍼스는 대한민국에 있어요.", explain: "Campus này ở Hàn Quốc.", explainAudio: "audio/why-country.wav", options: [
-          { vi: "Hàn Quốc", ko: "대한민국", audio: "audio/opt-korea.wav", say: ["han quoc"] },
-          { vi: "Việt Nam", ko: "베트남", audio: "audio/opt-vietnam.wav", say: ["viet nam"] },
-          { vi: "Đài Loan", ko: "대만", audio: "audio/opt-taiwan.wav", say: ["dai loan"] }
-        ] }
-      ],
-      [
-        { q: "Campus đó ở thành phố nào?", qKo: "그 캠퍼스는 어느 도시예요?", qAudio: "audio/q-city.wav", explainKo: "캠퍼스는 성남시에 있어요.", explain: "Campus ở thành phố Seongnam.", explainAudio: "audio/why-city.wav", options: [
-          { vi: "Seongnam", ko: "성남", audio: "audio/opt-seongnam.wav", say: ["seongnam", "song nam"] },
-          { vi: "Seoul", ko: "서울", audio: "audio/opt-seoul.wav", say: ["seoul", "so ul"] },
-          { vi: "Busan", ko: "부산", audio: "audio/opt-busan.wav", say: ["busan", "bu san"] }
-        ] }
-      ],
-      [
-        { q: "Gachon Vietnam đào tạo ngành gì?", qKo: "가천 베트남은 무엇을 가르치나요?", qAudio: "audio/q-major.wav", explainKo: "가천 베트남은 반도체 기술을 가르쳐요.", explain: "Gachon Vietnam dạy Công nghệ bán dẫn.", explainAudio: "audio/why-major.wav", options: [
-          { vi: "Công nghệ bán dẫn", ko: "반도체 기술", audio: "audio/opt-semi.wav", say: ["ban dan"] },
-          { vi: "Quản trị khách sạn", ko: "호텔 경영", audio: "audio/opt-hotel.wav", say: ["khach san"] },
-          { vi: "Thiết kế thời trang", ko: "패션 디자인", audio: "audio/opt-fashion.wav", say: ["thoi trang"] }
-        ] }
-      ],
-      [
-        { q: "Chương trình liên kết với trường nào?", qKo: "이 과정은 어느 학교와 연계되나요?", qAudio: "audio/q-partner.wav", explainKo: "가천 베트남은 FPT 대학교와 가천대학교가 함께 운영해요.", explain: "Gachon Vietnam do Đại học FPT và Đại học Gachon cùng vận hành.", explainAudio: "audio/why-partner.wav", options: [
-          { vi: "Đại học Gachon", ko: "가천대학교", audio: "audio/opt-gachon.wav", say: ["gachon"] },
-          { vi: "Một trường ở Đài Loan", ko: "대만의 한 대학", audio: "audio/opt-taiwan-uni.wav", say: ["dai loan"] },
-          { vi: "Một trường ở Nhật", ko: "일본의 한 대학", audio: "audio/opt-japan-uni.wav", say: ["nhat ban", "o nhat"] }
-        ] }
-      ],
-      [
-        { q: "Lộ trình học là gì?", qKo: "학업 과정은 어떻게 되나요?", qAudio: "audio/q-path.wav", explainKo: "베트남에서 2년, 한국에서 2년이고, 그다음엔 이 캠퍼스에서 공부해요.", explain: "2 năm ở Việt Nam, 2 năm ở Hàn Quốc, học tại campus này.", explainAudio: "audio/why-path.wav", options: [
-          { vi: "2 năm Việt Nam, 2 năm Hàn Quốc", ko: "베트남에서 2년, 한국에서 2년", audio: "audio/opt-two-two.wav", say: ["2 nam viet nam", "hai nam o viet nam", "hai nam viet nam"] },
-          { vi: "4 năm chỉ ở Việt Nam", ko: "4년 모두 베트남", audio: "audio/opt-four-vn.wav", say: ["4 nam chi o viet nam", "bon nam chi o viet nam"] },
-          { vi: "4 năm chỉ ở Hàn Quốc", ko: "4년 모두 한국", audio: "audio/opt-four-kr.wav", say: ["4 nam chi o han quoc", "bon nam chi o han quoc"] }
-        ] }
-      ],
-      [
-        { q: "Vision Tower nối thẳng với gì?", qKo: "비전 타워는 무엇과 바로 연결되나요?", qAudio: "audio/q-link.wav", explainKo: "비전 타워는 기차역과 바로 연결돼요.", explain: "Vision Tower nối thẳng với ga tàu.", explainAudio: "audio/why-link.wav", options: [
-          { vi: "Ga tàu", ko: "기차역", audio: "audio/opt-train.wav", say: ["ga tau"] },
-          { vi: "Sân bay", ko: "공항", audio: "audio/opt-airport.wav", say: ["san bay"] },
-          { vi: "Bến tàu biển", ko: "항구", audio: "audio/opt-port.wav", say: ["tau bien"] }
-        ] },
-        { q: "Ga đó tên gì?", qKo: "그 역 이름은 무엇인가요?", qAudio: "audio/q-station.wav", explainKo: "그 역은 가천대역이에요.", explain: "Ga đó là ga Gachon University.", explainAudio: "audio/why-station.wav", options: [
-          { vi: "Ga Gachon University", ko: "가천대역", audio: "audio/opt-gachon-st.wav", say: ["gachon university", "ga gachon"] },
-          { vi: "Ga Seoul", ko: "서울역", audio: "audio/opt-seoul-st.wav", say: ["ga seoul"] },
-          { vi: "Ga Busan", ko: "부산역", audio: "audio/opt-busan-st.wav", say: ["ga busan"] }
-        ] },
-        { q: "Ga đó thuộc tuyến nào?", qKo: "그 역은 어느 노선인가요?", qAudio: "audio/q-line.wav", explainKo: "가천대역은 분당선이에요.", explain: "Ga Gachon University thuộc tuyến Bundang.", explainAudio: "audio/why-line.wav", options: [
-          { vi: "Bundang", ko: "분당선", audio: "audio/opt-bundang.wav", say: ["bundang"] },
-          { vi: "Tuyến sân bay", ko: "공항철도", audio: "audio/opt-airport-line.wav", say: ["san bay"] },
-          { vi: "Tuyến vòng Seoul", ko: "서울 순환선", audio: "audio/opt-seoul-loop.wav", say: ["vong seoul"] }
-        ] }
-      ],
-      [
-        { q: "Bằng cử nhân do đâu cấp?", qKo: "학사 학위는 어디서 주나요?", qAudio: "audio/q-degree.wav", explainKo: "학사 학위는 한국 가천대학교가 줘요.", explain: "Bằng cử nhân do Đại học Gachon, Hàn Quốc cấp.", explainAudio: "audio/why-degree.wav", options: [
-          { vi: "Đại học Gachon, Hàn Quốc", ko: "한국 가천대학교", audio: "audio/opt-degree.wav", say: ["gachon", "han quoc"] },
-          { vi: "Chỉ cấp tại cơ sở TP.HCM", ko: "호치민 캠퍼스에서만", audio: "audio/opt-hcm-only.wav", say: ["tp.hcm", "tp hcm", "sai gon"] },
-          { vi: "Một trường Đài Loan", ko: "대만의 한 대학", audio: "audio/opt-taiwan-uni.wav", say: ["dai loan"] }
-        ] }
-      ],
-      [
-        { q: "Hướng nào có trong chương trình?", qKo: "과정에 있는 방향은 무엇인가요?", qAudio: "audio/q-track.wav", explainKo: "과정에는 반도체 공학이 있어요.", explain: "Trong chương trình có Kỹ thuật bán dẫn.", explainAudio: "audio/why-eng.wav", options: [
-          { vi: "Kỹ thuật bán dẫn", ko: "반도체 공학", audio: "audio/opt-eng.wav", say: ["ky thuat ban dan", "ban dan"] },
-          { vi: "Hướng dẫn du lịch", ko: "관광 안내", audio: "audio/opt-tourguide.wav", say: ["du lich"] },
-          { vi: "Kế toán", ko: "회계", audio: "audio/opt-accounting.wav", say: ["ke toan"] }
-        ] },
-        { q: "Hướng nào có trong chương trình?", qKo: "과정에 있는 방향은 무엇인가요?", qAudio: "audio/q-track.wav", explainKo: "과정에는 시스템 반도체 설계가 있어요.", explain: "Trong chương trình có Thiết kế hệ thống bán dẫn.", explainAudio: "audio/why-system.wav", options: [
-          { vi: "Thiết kế hệ thống bán dẫn", ko: "시스템 반도체 설계", audio: "audio/opt-system.wav", say: ["he thong ban dan", "thiet ke he thong"] },
-          { vi: "Thiết kế thời trang", ko: "패션 디자인", audio: "audio/opt-fashion.wav", say: ["thoi trang"] },
-          { vi: "Ngôn ngữ Anh thương mại", ko: "상업 영어", audio: "audio/opt-biz-eng.wav", say: ["thuong mai"] }
-        ] }
-      ],
-      [
-        { q: "Maker Space là chỗ để làm gì?", qKo: "메이커 스페이스는 무엇을 하는 곳인가요?", qAudio: "audio/q-maker.wav", explainKo: "메이커 스페이스는 직접 물건을 만드는 곳이에요.", explain: "Maker Space là chỗ tự làm đồ.", explainAudio: "audio/why-maker.wav", options: [
-          { vi: "Tự làm đồ", ko: "직접 물건을 만들어요", audio: "audio/opt-make.wav", say: ["tu lam do", "lam do"] },
-          { vi: "Phòng thi", ko: "시험장", audio: "audio/opt-exam.wav", say: ["phong thi"] },
-          { vi: "Căng tin", ko: "식당", audio: "audio/opt-canteen.wav", say: ["cang tin"] }
-        ] }
-      ],
-      [
-        { q: "Buổi này đang ở cơ sở nào?", qKo: "오늘은 어느 캠퍼스에 있나요?", qAudio: "audio/q-here.wav", explainKo: "오늘은 호치민 레꽝딘 485번지 캠퍼스에 있어요.", explain: "Hôm nay đang ở cơ sở TP.HCM, 485 Lê Quang Định.", explainAudio: "audio/why-here.wav", options: [
-          { vi: "TP.HCM, 485 Lê Quang Định", ko: "호치민, 레꽝딘 485번지", audio: "audio/opt-hcm.wav", say: ["le quang dinh", "tp.hcm", "tp hcm"] },
-          { vi: "Hà Nội", ko: "하노이", audio: "audio/opt-hanoi.wav", say: ["ha noi"] },
-          { vi: "Seongnam", ko: "성남", audio: "audio/opt-seongnam.wav", say: ["seongnam"] }
-        ] },
-        { q: "Cơ sở Gachon Vietnam còn lại ở Việt Nam nằm ở đâu?", qKo: "베트남에 있는 다른 캠퍼스는 어디인가요?", qAudio: "audio/q-other.wav", explainKo: "다른 캠퍼스는 하노이에 있어요.", explain: "Cơ sở kia ở Hà Nội.", explainAudio: "audio/why-other.wav", options: [
-          { vi: "Hà Nội", ko: "하노이", audio: "audio/opt-hanoi.wav", say: ["ha noi"] },
-          { vi: "Đà Nẵng", ko: "다낭", audio: "audio/opt-danang.wav", say: ["da nang"] },
-          { vi: "Cần Thơ", ko: "껀터", audio: "audio/opt-cantho.wav", say: ["can tho"] }
-        ] }
-      ]
-    ]
     let tourToken = 0
     let tourSkip = null
-    let quizBusy = false
-
-    function shuffle(list) {
-      const copy = list.slice()
-      for (let i = copy.length - 1; i > 0; i -= 1) {
-        const j = Math.floor(Math.random() * (i + 1))
-        const hold = copy[i]
-        copy[i] = copy[j]
-        copy[j] = hold
-      }
-      return copy
-    }
 
     function tourBox() {
       return {
@@ -1945,8 +1450,6 @@
         progress: document.querySelector("#tour-progress"),
         ko: document.querySelector("#tour-ko"),
         text: document.querySelector("#tour-text"),
-        score: document.querySelector("#tour-score"),
-        choices: document.querySelector("#tour-choices"),
         next: document.querySelector("#tour-next"),
         home: document.querySelector("#tour-home"),
         again: document.querySelector("#tour-again")
@@ -1962,7 +1465,6 @@
       tourToken += 1
       speakToken += 1
       tourSkip = null
-      quizBusy = false
       if (skip) skip()
       if (playing) {
         playing.onended = null
@@ -1973,21 +1475,17 @@
       document.querySelector("#tour-muhan").classList.remove("open", "talking")
       clearSpots()
       closeSpotBox()
-      if (resultFx) resultFx.visible = false
       voiceOn = false
-      hidePrize()
       setSpeaker()
       const box = tourBox()
-      box.root.classList.remove("open", "quiz-active")
+      box.root.classList.remove("open")
       box.ko.textContent = ""
       box.text.textContent = ""
       delete box.progress.dataset.sceneCount
       box.progress.textContent = ""
-      box.choices.replaceChildren()
       box.next.hidden = true
       box.home.hidden = true
       box.again.hidden = true
-      box.score.textContent = ""
       setTouring(false)
       document.querySelector("#start-tour").textContent = "Bắt đầu"
     }
@@ -2020,163 +1518,6 @@
       })
     }
 
-    function pickQuiz() {
-      const route = ROUTES[routeIndex]
-      if (route.questions) return route.questions.slice()
-      const groups = route.quiz.map((index) => QUIZ_GROUPS[index])
-      return shuffle(groups).slice(0, 4).map((group) => group[Math.floor(Math.random() * group.length)])
-    }
-
-    function deal(item) {
-      const letters = ["A", "B", "C"]
-      return shuffle(item.options.map((option, index) => ({
-        text: option.vi,
-        ko: option.ko,
-        en: option.en,
-        audio: option.audio,
-        say: option.say,
-        correct: index === 0
-      }))).map((choice, index) => ({
-        letter: letters[index],
-        text: choice.text,
-        ko: choice.ko,
-        en: choice.en,
-        audio: choice.audio,
-        say: choice.say,
-        correct: choice.correct
-      }))
-    }
-
-    function showChoices(round, token) {
-      if (resultFx) resultFx.visible = false
-      const box = tourBox()
-      box.choices.replaceChildren()
-      box.next.hidden = true
-      for (const choice of round.choices) {
-        const button = document.createElement("button")
-        button.type = "button"
-        const spoken = optionSpoken(choice)
-        button.textContent = voiceParts().lang === "ko"
-          ? choice.letter + ". " + spoken + " — " + choice.text
-          : choice.letter + ". " + spoken
-        button.addEventListener("click", () => gradeRound(round, choice.letter, token))
-        box.choices.appendChild(button)
-      }
-    }
-
-    async function gradeRound(round, letter, token) {
-      if (quizBusy || token !== tourToken) return
-      quizBusy = true
-      const box = tourBox()
-      const picked = round.choices.find((choice) => choice.letter === letter)
-      const hit = !!(picked && picked.correct)
-      if (hit) round.score = 1
-      playResultFx(hit)
-      for (const button of box.choices.querySelectorAll("button")) button.disabled = true
-      box.next.hidden = false
-      let moved = false
-      const moveOn = () => {
-        if (moved || token !== tourToken) return
-        moved = true
-        if (tourSkip) tourSkip()
-        quizBusy = false
-        round.done(hit)
-      }
-      const shown = performance.now()
-      box.next.onclick = moveOn
-      await speakClips(hit ? ["audio/right.wav"] : ["audio/wrong.wav", round.correct.audio], token)
-      if (moved || token !== tourToken) return
-      if (round.explainAudio) {
-        showSpoken(box, explainSpoken(round), round.explain)
-        await speakClips([round.explainAudio], token)
-      }
-      if (moved || token !== tourToken) return
-      const remain = 1200 - (performance.now() - shown)
-      if (remain > 0) await new Promise((resolve) => setTimeout(resolve, remain))
-      moveOn()
-    }
-
-    async function askRounds(token) {
-      const box = tourBox()
-      box.root.classList.add("quiz-active")
-      delete box.progress.dataset.sceneCount
-      box.progress.textContent = ROUTES[routeIndex].name
-      const items = pickQuiz()
-      let correct = 0
-      const recap = []
-      for (let index = 0; index < items.length; index += 1) {
-        if (token !== tourToken) return
-        const item = items[index]
-        const choices = deal(item)
-        const round = {
-          choices,
-          correct: choices.find((choice) => choice.correct),
-          score: 0,
-          explainKo: item.explainKo,
-          explain: item.explain,
-          explainEn: item.explainEn,
-          explainAudio: item.explainAudio,
-          done: null
-        }
-        const questionNumber = "Câu " + (index + 1) + "/" + items.length
-        box.score.textContent = questionNumber + ". Đúng " + correct + "."
-        box.choices.replaceChildren()
-        box.next.hidden = true
-        const question = questionSpoken(item)
-        const korean = voiceParts().lang === "ko"
-        showSpoken(box, korean ? question : questionNumber + " · " + question, questionNumber + " · " + item.q)
-        await speakClips(["audio/num-" + (index + 1) + ".wav", item.qAudio], token)
-        if (token !== tourToken) return
-
-        const answered = new Promise((resolve) => {
-          round.done = resolve
-        })
-        showChoices(round, token)
-        const files = choices.flatMap((choice) => [
-          "audio/letter-" + choice.letter.toLowerCase() + ".wav",
-          choice.audio
-        ])
-        await speakClips(files, token)
-        if (token !== tourToken) return
-        const hit = await answered
-        if (token !== tourToken) return
-        if (hit) correct += 1
-        recap.push((hit ? "Đúng. " : "Chưa đúng. ") + item.q)
-      }
-      if (token !== tourToken) return
-      box.choices.replaceChildren()
-      box.next.hidden = true
-      box.home.hidden = false
-      box.root.classList.remove("quiz-active")
-      if (ROUTES[routeIndex].questions) {
-        const won = correct >= 3
-        const lang = voiceParts().lang
-        const ending = won ? PRIZE_LINE[lang] : REGRET_LINE[lang]
-        showSpoken(box, scoreLine(lang, correct) + " " + ending, (won ? PRIZE_LINE.vi : REGRET_LINE.vi))
-        box.score.textContent = "Bạn đúng " + correct + "/5."
-        showPrize(won)
-        playEndFx(won)
-        await speakClips(["audio/r8-score-" + correct + ".wav", won ? "audio/r8-prize.wav" : "audio/r8-regret.wav"], token)
-        if (token !== tourToken) return
-        await speakMuhan(token)
-        return
-      }
-      hidePrize()
-      if (resultFx) resultFx.visible = false
-      box.score.textContent = "Bạn đúng " + correct + "/4."
-      const oldLine = recap.join(" ") + " PR chọn mốc quà: từ 3/4, hoặc chỉ 4/4."
-      if (voiceParts().lang === "ko") {
-        box.ko.textContent = SCORE_KO[correct]
-        box.text.textContent = oldLine
-      } else {
-        box.ko.textContent = ""
-        box.text.textContent = oldLine
-      }
-      await speakClips(["audio/score-" + correct + ".wav"], token)
-      if (token !== tourToken) return
-      await speakMuhan(token)
-    }
-
     function holdScene(token, ms) {
       return new Promise((resolve) => {
         let settled = false
@@ -2196,11 +1537,8 @@
       const token = ++tourToken
       voiceOn = true
       setSpeaker()
-      hidePrize()
       document.querySelector("#tour-muhan").classList.remove("open", "talking")
-      if (resultFx) resultFx.visible = false
       speakToken += 1
-      quizBusy = false
       clearSpots()
       closeSpotBox()
       if (playing) {
@@ -2211,16 +1549,13 @@
       document.querySelector("#lab").classList.remove("open")
       document.querySelector("#audience").classList.remove("open")
       const box = tourBox()
-      box.root.classList.remove("quiz-active")
       box.root.classList.add("open")
       box.home.hidden = false
       box.again.hidden = false
-      box.score.textContent = ""
       delete box.progress.dataset.sceneCount
       box.progress.textContent = ROUTES[routeIndex].name
       box.ko.textContent = ""
       box.text.textContent = ""
-      box.choices.replaceChildren()
       setTouring(true)
       document.querySelector("#start-tour").textContent = "Làm lại"
       const stops = ROUTES[routeIndex].stops
@@ -2228,7 +1563,6 @@
       if (token !== tourToken) return
       box.progress.textContent = "Nhìn quanh"
       showSpoken(box, LOOK_LINE[voiceParts().lang] || LOOK_LINE.vi, LOOK_LINE.vi)
-      box.choices.replaceChildren()
       box.next.hidden = false
       box.next.onclick = () => {
         if (tourSkip) tourSkip()
@@ -2245,14 +1579,13 @@
         await goTo(id)
         clearSpots()
         box.root.classList.add("open")
-        const eightPointRoute = ROUTES[routeIndex].questions
+        const eightPointRoute = ROUTES[routeIndex].eightPoints
         const sceneCount = eightPointRoute
           ? (EIGHT_POINT[id] || index + 1) + "/8"
           : (index + 1) + "/" + stops.length
         box.progress.dataset.sceneCount = sceneCount
         box.progress.textContent = place.title + (eightPointRoute ? " · điểm " : " · cảnh ") + sceneCount
         showSpoken(box, placeSpoken(place), place.line)
-        box.choices.replaceChildren()
         box.next.hidden = false
         box.home.hidden = false
         let skipped = false
@@ -2262,7 +1595,7 @@
         }
         if (place.audio) await speakClips([place.audio], token)
         if (token !== tourToken) return
-        if (!skipped && ROUTES[routeIndex].questions && SPOTS[id]) {
+        if (!skipped && ROUTES[routeIndex].eightPoints && SPOTS[id]) {
           await exploreSpots(id, token)
           if (token !== tourToken) return
         } else if (!skipped) {
@@ -2270,36 +1603,10 @@
         }
       }
       if (token !== tourToken) return
-      await askRounds(token)
-    }
-
-    async function startQuizOnly() {
-      document.querySelector("#route").classList.remove("open")
-      const token = ++tourToken
-      voiceOn = true
-      setSpeaker()
-      hidePrize()
-      document.querySelector("#tour-muhan").classList.remove("open", "talking")
-      if (resultFx) resultFx.visible = false
-      speakToken += 1
-      quizBusy = false
-      if (playing) {
-        playing.onended = null
-        playing.pause()
-      }
-      document.querySelector("#lab").classList.remove("open")
-      const box = tourBox()
-      box.root.classList.remove("quiz-active")
-      box.root.classList.add("open")
-      box.home.hidden = false
-      box.again.hidden = false
-      box.score.textContent = ""
+      box.next.hidden = true
       delete box.progress.dataset.sceneCount
       box.progress.textContent = ROUTES[routeIndex].name
-      box.choices.replaceChildren()
-      setTouring(true)
-      document.querySelector("#start-tour").textContent = "Làm lại"
-      await askRounds(token)
+      await speakMuhan(token)
     }
 
     function fillRoute() {
@@ -2318,7 +1625,7 @@
         name.textContent = route.name
         const count = document.createElement("span")
         count.className = "count"
-        count.textContent = route.questions ? "9 cảnh" : route.stops.length + " cảnh"
+        count.textContent = route.eightPoints ? "9 cảnh" : route.stops.length + " cảnh"
         button.append(name, count)
         button.addEventListener("click", () => {
           routeIndex = index
@@ -2366,12 +1673,6 @@
         }
         list.appendChild(block)
       })
-      const quiz = document.createElement("button")
-      quiz.type = "button"
-      quiz.className = "quiz"
-      quiz.textContent = "Câu hỏi của lộ trình này"
-      quiz.addEventListener("click", beginQuiz)
-      list.appendChild(quiz)
     }
 
     document.querySelector("#back").addEventListener("click", returnOverview)
@@ -2384,21 +1685,11 @@
       }
     })
     function beginTour() {
-      pendingStart = "tour"
       if (!audienceRole) {
         document.querySelector("#audience").classList.add("open")
         return
       }
       startGuided()
-    }
-
-    function beginQuiz() {
-      pendingStart = "quiz"
-      if (!audienceRole) {
-        document.querySelector("#audience").classList.add("open")
-        return
-      }
-      startQuizOnly()
     }
 
     document.querySelector("#start-tour").addEventListener("click", beginTour)
@@ -2412,8 +1703,7 @@
           item.classList.toggle("on", item === button)
         }
         document.querySelector("#audience").classList.remove("open")
-        if (pendingStart === "quiz") startQuizOnly()
-        else startGuided()
+        startGuided()
       })
     }
     fillRoute()
@@ -2423,7 +1713,6 @@
     makePins()
     makeCaption()
     makeVrBoard()
-    makeResultFx()
     addController(0)
     addController(1)
     spotIcon = await loadTexture("./img/zoom_blue.png")
